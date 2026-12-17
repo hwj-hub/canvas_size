@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<title>캔버스 사이즈표 · 캔버스 호수 크기 찾기 — F·P·M·S 호수별 cm, 사진 비율·벽 크기로 고르기 (무료)</title>
+<meta name="description" content="캔버스 0호부터 500호까지 F(인물)·P(풍경)·M(해경)·S(정사각) 호수별 사이즈를 cm·mm·인치로 보여 줍니다. 가로·세로 크기를 넣으면 가까운 호수를 찾고, 사진을 올리면 비율이 맞는 캔버스와 옮겨 그리기 격자를 만들어 주며, 소파·침대 폭을 넣으면 벽에 걸기 좋은 크기를 사람·가구와 함께 실제 비율로 그려 줍니다. 회원가입 없이 무료, 사진은 서버로 보내지 않습니다.">
+<meta property="og:title" content="캔버스 사이즈표 · 호수 크기 찾기 — F·P·M·S 0~500호">
+<meta property="og:description" content="호수별 cm 표, 크기로 호수 찾기, 사진 비율에 맞는 캔버스와 격자, 소파 위에 걸기 좋은 크기까지.">
+<meta property="og:type" content="website">
+<!-- 링크 미리보기 그림: 스크래퍼는 절대 주소만 읽으므로 배포 주소로 적는다. 그림은 make_thumbnail.py 가 만든 og-image.png(1200×630) -->
+<meta property="og:image" content="https://hwj-hub.github.io/canvas_size/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="캔버스 사이즈표 — 10호·20호·30호 캔버스를 소파 위 벽에 실제 비율로 걸어 본 그림과 호수별 크기 표">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%8E%A8%3C/text%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme:light dark;
+  --bg:#f5f6fa; --card:#fff; --card2:#f8f9fc; --fg:#1d2130; --muted:#5b6275; --line:#e3e6ef;
+  --accent:#4f46e5; --accent2:#0d9488; --afg:#fff;
+  --ag0:#0284c7; --ag1:#0891b2; --ag2:#059669; --ag3:#65a30d; --ag4:#d97706; --ag5:#ea580c; --ag6:#7c3aed;
+  --lv0:#16a34a; --lv1:#ca8a04; --lv2:#ea580c; --lv3:#dc2626;
+  --ok:#0f766e; --okbg:#e6f3f1; --warn:#b45309; --warnbg:#fef4e6; --danger:#c81e1e; --dangerbg:#fdecec;
+  --info:#475569; --infobg:#eef1f6;
+  --shadow:0 1px 2px rgba(36,24,16,.05),0 8px 24px -14px rgba(36,24,16,.32);
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){
+ :root{
+  --bg:#10121a; --card:#1a1d28; --card2:#151822; --fg:#eef0f7; --muted:#b2b8c9; --line:#2f3445;
+  --accent:#a5b4fc; --accent2:#5eead4; --afg:#11132a;
+  --ag0:#38bdf8; --ag1:#22d3ee; --ag2:#34d399; --ag3:#a3e635; --ag4:#fbbf24; --ag5:#fb923c; --ag6:#a78bfa;
+  --lv0:#4ade80; --lv1:#facc15; --lv2:#fb923c; --lv3:#f87171;
+  --ok:#34d399; --okbg:#0f2a22; --warn:#fbbf24; --warnbg:#2a2110; --danger:#f87171; --dangerbg:#2c1414;
+  --info:#c3ccd8; --infobg:#1f242e;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -16px rgba(0,0,0,.8);
+ }
+}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px calc(70px + env(safe-area-inset-bottom))}
+.hide{display:none !important}
+.nw{white-space:nowrap}
+
+/* ══ 광고 슬롯 ══ 자리만 비워 두고 화면 폭에 맞는 크기를 AD 가 채운다.
+   크기를 미리 잡아 두어 광고가 늦게 떠도 화면이 밀리지 않는다(애드핏: 광고 공간은 고정되어야 함) */
+.ad-slot{display:flex;align-items:center;justify-content:center;margin:10px auto;max-width:100%}
+.ad-top{width:320px;height:50px;max-width:100%}
+.ad-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);
+  border-radius:8px;background:var(--card2);color:var(--muted);font-size:11px;letter-spacing:.08em;font-weight:600}
+/* ── 인앱 브라우저 안내 띠 ── 앱 안 WebView 는 파일을 내려받지 못한다 */
+.iabar{display:none;align-items:center;gap:10px;margin:10px 0 0;padding:11px 12px;border-radius:12px;
+  background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 34%,transparent);line-height:1.5}
+body.inapp .iabar{display:flex}
+.iabar .ia-t{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--fg)}
+.iabar .ia-t small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.iabar .ia-go{flex:0 0 auto;font:inherit;font-size:12.5px;font-weight:800;color:#fff;border:0;border-radius:999px;
+  padding:9px 14px;min-height:38px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+@media (prefers-color-scheme:dark){.iabar .ia-go{color:var(--afg)}}
+/* 닫기는 휴대폰에서 누르기 쉽게 36px(터치 대상 최소) */
+.iabar .ia-x{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;
+  color:var(--muted);font:inherit;font-size:12px;line-height:1;cursor:pointer}
+/* ── 앱 안에서 열었을 때 막는 창 ── 토스트(z-index 99)보다는 아래에 둔다 */
+.iamodal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;
+  background:rgba(8,14,20,.72);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+body.ia-lock{overflow:hidden}
+body.ia-lock .iamodal{display:flex}
+body.ia-lock .wrap{pointer-events:none}
+.iasheet{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  width:100%;max-width:420px;max-height:92vh;overflow:auto;padding:22px 18px 16px;text-align:center}
+.iasheet .iaic{font-size:34px;line-height:1;margin-bottom:10px}
+.iasheet h2{font-size:17.5px;font-weight:800;letter-spacing:-.02em;margin:0 0 10px;line-height:1.45}
+.iap{font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.7;margin:0 0 14px}
+.iap b{color:var(--fg);font-weight:800}
+.iasteps{text-align:left;margin:0 0 16px;padding:12px 14px 12px 32px;border-radius:12px;background:var(--card2);
+  font-size:13px;font-weight:600;color:var(--muted);line-height:1.7}
+.iasteps li+li{margin-top:5px}
+.iasteps b{color:var(--fg);font-weight:800}
+.iabtn{display:block;width:100%;font:inherit;font-size:15px;font-weight:800;color:#fff;border:0;border-radius:12px;
+  padding:14px;min-height:52px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.iabtn{color:var(--afg)}}
+.iafine{margin:12px 0 0;font-size:12px;font-weight:600;color:var(--muted);line-height:1.6}
+.iafine button{font:inherit;font-size:12px;font-weight:700;color:var(--muted);background:none;border:0;padding:6px 8px;
+  text-decoration:underline;cursor:pointer;min-height:36px}
+.dwarn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);font-size:12.5px;font-weight:700;line-height:1.6}
+/* 문장 속 단추라 줄 높이는 그대로 두고(음수 여백) 누르는 면만 넓힌다 */
+.dwarn button{font:inherit;font-size:12.5px;font-weight:800;color:var(--accent);background:none;border:0;padding:9px 2px;margin:-9px 0;
+  text-decoration:underline;cursor:pointer}
+.ad-lab{display:block;text-align:center;font-size:9.5px;font-weight:700;letter-spacing:.14em;color:var(--muted);opacity:.7;margin:12px 0 -4px}
+body.no-ad .ad-slot,.ad-none{display:none !important}
+/* PC 옆 칸 맨 위 320×50 (좁은 화면에서는 숨긴다) */
+@media (max-width:979px){#ad-side{display:none}}
+@media (min-width:980px){#ad-side{margin:14px auto 0}}
+
+/* ── 하단 오버형 ── 콘텐츠를 가리지 않도록 본문 아래 여백을 같이 늘린다(애드핏: 콘텐츠를 덮는 배치 금지).
+   문항에 답하는 중·결과 카드를 보는 중에는 띄우지 않는다 — 핵심 행동 중 광고 노출 금지 조항 */
+#anchor{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;align-items:center;justify-content:center;
+  background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 22px -14px rgba(0,0,0,.55);
+  padding:8px 4px calc(8px + env(safe-area-inset-bottom));transform:translateY(120%);
+  /* 내려가 있어도 「광고」 라벨(top:-11px)과 닫기(top:-38px)는 바 위쪽에 붙어 있어 화면에 걸쳐 보인다 → 통째로 감춘다.
+     미끄러져 내려간 뒤(.22s) 감추고, 올라올 때는 바로 보이게 한다.
+     ins 는 바가 올라온 뒤에 preload 로 만들므로 애드핏 보임 검사와는 무관하다 */
+  visibility:hidden;pointer-events:none;transition:transform .22s,visibility 0s linear .22s}
+#anchor.on{transform:none;visibility:visible;pointer-events:auto;transition:transform .22s,visibility 0s}
+#anchor .ad-slot{margin:0}
+#anchor .amk{position:absolute;left:10px;top:-11px;font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--muted);
+  background:var(--card);border:1px solid var(--line);border-radius:5px;padding:0 5px;line-height:15px}
+/* 닫기는 광고 영역 밖에 둔다 — 광고 안에 닫기 버튼을 넣는 것은 금지(오클릭 방지) */
+#anchor .axl{position:absolute;right:6px;top:-38px;width:36px;height:36px;border-radius:50%;cursor:pointer;
+  border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:13px;line-height:1;box-shadow:var(--shadow)}
+#anchor .axl::before{content:'';position:absolute;inset:-6px}
+body.anch .wrap{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+body.anch #toast{bottom:calc(118px + env(safe-area-inset-bottom))}
+@media (min-width:980px){#anchor{display:none}}
+
+/* ── 저장 완료 카드 ── 화면을 덮지 않고 본문 흐름 안에 펼친다(애드핏: 콘텐츠를 덮거나 가리는 영역에 광고 배치 금지) */
+#doneCard{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+#doneCard .ad-lab{margin-top:16px}
+.dmsg{margin:0 0 10px;font-size:14px;font-weight:700;line-height:1.6}
+.dsteps{margin:0;padding:0 0 0 20px;font-size:13px;font-weight:600;line-height:1.75;color:var(--muted)}
+.dsteps b{color:var(--fg);font-weight:800}
+
+
+/* ══════════ 머리 ══════════ */
+header{text-align:center;padding:16px 0 2px}
+.logo{display:inline-flex;align-items:center;gap:10px;margin:0;font-size:23px;font-weight:800;letter-spacing:-.02em}
+.logo .ico{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:18px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+.tag{margin:6px 0 0;font-size:13.5px;font-weight:600;color:var(--muted)}
+.tag b{color:var(--fg)}
+
+/* ══════════ 틀 ══════════ */
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:6px}
+@media (min-width:980px){.grid{grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+  .side{position:sticky;top:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 16px;margin:0 0 14px}
+@media (min-width:600px){.card{padding:22px 22px}}
+.card h2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;font-size:17px;font-weight:800;letter-spacing:-.02em}
+.card h3{font-size:15px;font-weight:800;margin:18px 0 8px}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+
+/* ══════════ 단추 ══════════ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:14.5px;font-weight:800;
+  min-height:46px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--fg);cursor:pointer}
+.btn:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.btn.pri{border:0;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.btn.pri{color:var(--afg)}}
+.btn.big1{width:100%;min-height:54px;font-size:16.5px}
+.btn:focus-visible,.opt:focus-visible,.mini:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:2px}
+.mini{font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);background:none;border:1px solid var(--line);border-radius:999px;
+  padding:6px 12px;min-height:36px;cursor:pointer}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.actions .btn{flex:1 1 150px}
+
+/* ══════════ 시작 카드 ══════════ */
+.tips{margin:6px 0 0;padding:0;list-style:none;counter-reset:t}
+.tips li{position:relative;padding:10px 0 10px 34px;border-bottom:1px dashed var(--line);font-size:14px;font-weight:600;line-height:1.65}
+.tips li:last-child{border-bottom:0}
+.tips li::before{counter-increment:t;content:counter(t);position:absolute;left:0;top:10px;width:24px;height:24px;border-radius:50%;
+  display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+@media (prefers-color-scheme:dark){.tips li::before{color:var(--afg)}}
+.tips a{color:var(--accent);font-weight:800}
+.help{margin:16px 0 0;padding:13px 14px;border-radius:14px;background:var(--dangerbg);border:1px solid color-mix(in srgb,var(--danger) 30%,transparent);
+  font-size:13.5px;font-weight:600;line-height:1.7}
+.help.soft{background:var(--warnbg);border-color:color-mix(in srgb,var(--warn) 30%,transparent)}
+.help b{font-weight:900}
+.help ul{margin:6px 0 0;padding:0 0 0 18px}
+.help a{color:inherit;font-weight:900}
+.cmp{margin:14px 0 0;padding:11px 13px;border-radius:12px;background:var(--infobg);font-size:13.5px;font-weight:700;line-height:1.6}
+.cmp .up{color:var(--danger)} .cmp .dn{color:var(--ok)}
+.disc{margin:14px 0 0;font-size:12px;font-weight:600;color:var(--muted);line-height:1.65}
+
+.hist{margin:0;padding:0;list-style:none}
+.hist li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px;font-weight:700}
+.hist li:last-child{border-bottom:0}
+.hist .hd{flex:0 0 auto;width:76px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hist .hb{flex:1 1 auto;height:9px;border-radius:99px;background:var(--line);overflow:hidden}
+.hist .hb i{display:block;height:100%;border-radius:99px}
+.hist .hs{flex:0 0 auto;width:52px;text-align:right;font-variant-numeric:tabular-nums}
+.how dl{margin:0;font-size:13px;line-height:1.6}
+.how dt{font-weight:800;margin-top:8px}
+.how dt:first-child{margin-top:0}
+.how dd{margin:2px 0 0;color:var(--muted);font-weight:600}
+.lvls{margin:10px 0 0;padding:0;list-style:none;font-size:12.5px;font-weight:700}
+.lvls li{display:flex;align-items:center;gap:8px;padding:4px 0}
+.lvls i{width:12px;height:12px;border-radius:4px;flex:0 0 auto}
+
+/* ══════════ 안내 글 ══════════ */
+#info .card p,#info .card li{font-size:14.5px;line-height:1.8}
+#info .card p{margin:0 0 10px}
+#info ul,#info ol{padding-left:20px;margin:0 0 10px}
+.tbl{overflow-x:auto;margin:0 0 12px}
+.tbl table{border-collapse:collapse;width:100%;min-width:520px;font-size:13.5px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;line-height:1.6}
+.tbl th{background:var(--card2);font-weight:800;white-space:nowrap}
+.faq details{border-bottom:1px solid var(--line);padding:4px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:800;padding:10px 0;min-height:44px;line-height:1.5}
+.faq details p{margin:0 0 10px;font-size:14px;line-height:1.8;color:var(--muted);font-weight:600}
+.rel{display:flex;flex-wrap:wrap;gap:8px}
+.rel a{display:inline-flex;align-items:center;min-height:40px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card2);color:var(--fg);font-size:13.5px;font-weight:700;text-decoration:none}
+.rel a:hover{border-color:var(--accent)}
+footer{text-align:center;font-size:12px;font-weight:600;color:var(--muted);padding:6px 0 18px;line-height:1.7}
+
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:99;max-width:min(92vw,460px);
+  padding:11px 16px;border-radius:12px;background:#1f1b17;color:#fff;font-size:13.5px;font-weight:700;line-height:1.5;
+  box-shadow:0 10px 30px -10px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.bar .tr i,.qbar i,.mdot{transition:none}}
+@media print{.ad-slot,#anchor,.iabar,header .tag,.actions,.side,#info,footer{display:none !important}}
+
+
+/* ══════════ 캔버스 사이즈표 ══════════ */
+.row{display:block;margin:14px 0 0}
+.rl{display:block;font-size:13.5px;font-weight:800;margin:0 0 7px}
+.rl small{font-weight:600;color:var(--muted);font-size:11.5px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+@media (min-width:600px){.seg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.seg.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg button,.tabs button,.pick button,.quick button{font:inherit;font-size:13.5px;font-weight:700;min-height:44px;padding:8px 10px;border-radius:12px;
+  border:1px solid var(--line);background:var(--card2);color:var(--fg);cursor:pointer;line-height:1.3}
+.seg button[aria-pressed="true"],.tabs button[aria-pressed="true"],.pick button[aria-pressed="true"]{border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 12%,var(--card));color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.lead{margin:0 0 12px;font-size:14px;font-weight:600;line-height:1.7;color:var(--muted)}
+.lead b{color:var(--fg)}
+
+.jump{display:flex;gap:6px;overflow-x:auto;margin:10px 0 4px;padding:2px 0 6px;scrollbar-width:none}
+.jump::-webkit-scrollbar{display:none}
+.jump a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card);color:var(--fg);text-decoration:none;font-size:13.5px;font-weight:800;box-shadow:var(--shadow)}
+@media (min-width:980px){.jump{justify-content:center}}
+
+#tableCard h2{flex-wrap:wrap}
+.units{width:168px;gap:4px}
+.units button{min-height:36px;padding:4px 6px;font-size:12.5px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.tabs button{padding:6px 2px;font-size:13px;white-space:nowrap;letter-spacing:-.02em}
+@media (max-width:420px){.tabs button{font-size:12px}}
+.tdesc{margin:10px 0 8px;font-size:13px;font-weight:600;color:var(--muted)}
+.stbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.stbl table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.stbl th{position:sticky;top:0;background:var(--card2);font-size:12.5px;font-weight:800;color:var(--muted);text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.stbl td{padding:0;border-bottom:1px solid var(--line);white-space:nowrap}
+.stbl tr:last-child td{border-bottom:0}
+.stbl td button{display:block;width:100%;min-height:42px;text-align:left;font:inherit;font-size:14px;font-weight:700;color:var(--fg);background:none;border:0;padding:9px 10px;cursor:pointer}
+.stbl tbody tr:hover td{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.stbl td.n button{font-weight:900}
+.stbl .pop td{background:color-mix(in srgb,var(--accent2) 7%,transparent)}
+.stbl .pop td.n button::after{content:'자주 씀';margin-left:6px;font-size:10px;font-weight:800;color:var(--accent2);border:1px solid currentColor;border-radius:5px;padding:0 4px;vertical-align:2px}
+.stbl .sp td.n button::after{content:'특수';margin-left:6px;font-size:10px;font-weight:800;color:var(--muted);border:1px solid currentColor;border-radius:5px;padding:0 4px;vertical-align:2px}
+.stbl small{color:var(--muted);font-weight:600;font-size:12px}
+.stbl.all td button{font-size:13px;padding:9px 8px}
+.stbl.all .pop td.n button::after{display:none}
+@media (max-width:599px){.stbl.all th{padding:8px 3px;font-size:11.5px}.stbl.all td{white-space:normal}.stbl.all td button{font-size:11.5px;padding:9px 3px;letter-spacing:-.03em;line-height:1.3}}
+
+.dsize{font-size:26px;font-weight:900;letter-spacing:-.02em;margin:-4px 0 10px;font-variant-numeric:tabular-nums}
+.dsize small{display:block;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:0}
+.cvwrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card2)}
+.cvwrap canvas{display:block;width:100%;height:auto}
+.dfacts{margin:12px 0 0;padding:0;list-style:none;font-size:13.5px;font-weight:700}
+.dfacts li{padding:6px 0;border-bottom:1px dashed var(--line)}
+.dfacts li:last-child{border-bottom:0}
+.dfacts b{font-weight:900}
+.dnear{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.dnear button{font:inherit;font-size:12.5px;font-weight:700;min-height:38px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--fg);cursor:pointer}
+
+.dims{display:flex;align-items:flex-end;gap:8px}
+.dims label{flex:1 1 0;min-width:0;display:block}
+.dims label span{display:block;font-size:12.5px;font-weight:800;margin:0 0 5px}
+.dims label{position:relative}
+.dims input,#pSel,#wFurn{width:100%;font:inherit;font-size:16px;font-weight:700;min-height:48px;padding:10px 40px 10px 12px;border-radius:12px;
+  border:1px solid var(--line);background:var(--card2);color:var(--fg)}
+#pSel,#wFurn{padding-right:12px}
+.dims em{position:absolute;right:12px;bottom:14px;font-style:normal;font-size:13px;font-weight:700;color:var(--muted);pointer-events:none}
+.dims .x{flex:0 0 auto;font-size:18px;font-weight:800;color:var(--muted);padding-bottom:12px}
+.dims.w3{margin-top:12px}
+.dims.w3 input{padding-right:36px}
+.dims input:focus,#pSel:focus,#wFurn:focus{outline:2px solid color-mix(in srgb,var(--accent) 50%,transparent);border-color:var(--accent)}
+#fGo{margin-top:12px}
+.fres{margin:14px 0 0;padding:0;list-style:none}
+.fres li{margin:0 0 6px}
+.fres button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:var(--fg);background:var(--card2);border:1px solid var(--line);
+  border-radius:12px;padding:10px 12px;min-height:52px;cursor:pointer}
+.fres button:hover{border-color:var(--accent)}
+.fres .fn{flex:0 0 auto;min-width:74px;font-size:16px;font-weight:900}
+.fres .fd{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:700}
+.fres .fd small{display:block;color:var(--muted);font-weight:600;font-size:12px}
+.fres .fb{flex:0 0 auto;font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 6px;color:var(--ok);background:var(--okbg)}
+.fres .fb.w{color:var(--warn);background:var(--warnbg)}
+.fhead{margin:16px 0 6px;font-size:13.5px;font-weight:900}
+.fsum{margin:14px 0 0;padding:12px 13px;border-radius:12px;background:var(--infobg);font-size:14px;font-weight:700;line-height:1.65}
+
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.filebtn:focus-within{outline:3px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:2px}
+.pinfo{margin:14px 0 0;padding:11px 13px;border-radius:12px;background:var(--infobg);font-size:13.5px;font-weight:700;line-height:1.6}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{display:inline-flex;flex-direction:column;align-items:flex-start;padding:7px 11px;min-width:92px}
+.pick button small{font-size:11px;font-weight:700;color:var(--muted)}
+.pick button[aria-pressed="true"] small{color:inherit}
+.pick .none{font-size:13px;font-weight:600;color:var(--muted)}
+.wrec{margin:12px 0 0;padding:11px 13px;border-radius:12px;background:var(--infobg);font-size:13.5px;font-weight:700;line-height:1.65}
+.wrec b{font-weight:900}
+
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.quick button{display:flex;flex-direction:column;align-items:center;padding:7px 4px;font-size:14px;font-weight:900}
+.quick button small{font-size:11px;font-weight:700;color:var(--muted)}
+.how dl{margin:0;font-size:13px;line-height:1.6}
+.how dt{font-weight:800;margin-top:8px}
+.how dt:first-child{margin-top:0}
+.how dd{margin:2px 0 0;color:var(--muted);font-weight:600}
+
+@media print{
+  body{background:#fff;color:#000}
+  .jump,#detailCard,#findCard,#photoCard,#wallCard,#doneCard,#typeRow,#unitRow,#tableCard .muted{display:none !important}
+  .card{box-shadow:none;border:0;padding:0}
+  .stbl{overflow:visible;border:0}
+  .stbl td button{padding:4px 6px;min-height:0;color:#000}
+  .stbl .pop td.n button::after,.stbl .sp td.n button::after{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<!-- 인앱 브라우저 안내 띠 — 앱 안에서는 그림 저장이 막힐 수 있다(표 보기·호수 찾기는 앱 안에서도 된다) -->
+<div class="iabar" id="iabar" role="note">
+  <div class="ia-t"><span id="iaMsg">앱 안에서는 그림 저장이 안 될 수 있어요.</span><small id="iaSub">표 보기와 호수 찾기는 그대로 돼요.</small></div>
+  <button class="ia-go" id="iaGo" type="button">다른 브라우저로 열기</button>
+  <button class="ia-x" id="iaX" type="button" aria-label="안내 닫기">✕</button>
+</div>
+<!-- 광고 자리 ① 맨 위 · 320×50 (모바일·PC 같은 크기) -->
+<div class="ad-slot ad-top" id="ad-top"></div>
+
+<header>
+  <h1 class="logo"><span class="ico" aria-hidden="true">🎨</span>캔버스 사이즈표</h1>
+  <p class="tag"><b>호수별 크기(cm)</b> · 크기로 호수 찾기 · 사진 비율 맞추기 · 벽에 걸 크기 고르기</p>
+</header>
+
+<nav class="jump" aria-label="바로 가기">
+  <a href="#tableCard">📏 호수표</a><a href="#findCard">🔍 크기로 찾기</a><a href="#photoCard">🖼️ 사진 비율</a><a href="#wallCard">🛋️ 벽에 걸기</a>
+</nav>
+
+<div class="grid">
+<main id="main">
+  <!-- ══════════ 호수표 ══════════ -->
+  <section class="card" id="tableCard">
+    <h2><span>캔버스 호수별 사이즈</span><span class="units seg s3" id="unitRow" role="group" aria-label="단위">
+      <button type="button" data-u="cm">cm</button><button type="button" data-u="mm">mm</button><button type="button" data-u="in">인치</button></span></h2>
+    <div class="tabs" id="typeRow" role="group" aria-label="캔버스 형">
+      <button type="button" data-t="all">한눈에</button><button type="button" data-t="F">F 인물</button><button type="button" data-t="P">P 풍경</button><button type="button" data-t="M">M 해경</button><button type="button" data-t="S">S 정사각</button>
+    </div>
+    <p class="tdesc" id="typeDesc"></p>
+    <div class="stbl" id="sizeTable"></div>
+    <p class="muted small" style="margin:10px 0 0">줄을 누르면 실제 크기를 A4 종이·사람과 견주어 보여 줘요. 표는 <b>가로 × 세로가 아니라 긴 변 × 짧은 변</b>이에요 — 세워 쓰면 세로가 긴 변이 됩니다.</p>
+    <div class="actions">
+      <button class="btn pri" id="tblSave" type="button">이 표 그림으로 저장</button>
+      <button class="btn" id="tblPrint" type="button">인쇄하기</button>
+    </div>
+  </section>
+
+  <!-- ══════════ 한 캔버스 자세히 ══════════ -->
+  <section class="card hide" id="detailCard" aria-live="polite">
+    <h2><span id="dTitle"></span><button class="mini" id="dClose" type="button">닫기</button></h2>
+    <div class="dsize" id="dSize"></div>
+    <div class="cvwrap"><canvas id="dCanvas" width="900" height="560" aria-label="실제 크기 견주기 그림"></canvas></div>
+    <ul class="dfacts" id="dFacts"></ul>
+    <div class="dnear" id="dNear"></div>
+    <div class="actions">
+      <button class="btn pri" id="dWall" type="button">🛋️ 벽에 걸어 보기</button>
+      <button class="btn" id="dPhoto" type="button">🖼️ 사진 맞춰 보기</button>
+      <button class="btn" id="dLink" type="button">링크 복사</button>
+    </div>
+  </section>
+
+  <!-- ══════════ 크기로 호수 찾기 ══════════ -->
+  <section class="card" id="findCard">
+    <h2><span>🔍 크기로 호수 찾기</span></h2>
+    <p class="lead">가지고 있는 그림·액자·벽 자리의 크기를 넣으면 가장 가까운 호수를 찾아 드려요. 가로·세로 순서는 상관없어요.</p>
+    <div class="dims">
+      <label for="fW"><span>가로</span><input id="fW" type="number" inputmode="decimal" min="1" max="600" step="0.1" placeholder="예: 50"><em>cm</em></label>
+      <span class="x" aria-hidden="true">×</span>
+      <label for="fH"><span>세로</span><input id="fH" type="number" inputmode="decimal" min="1" max="600" step="0.1" placeholder="예: 40"><em>cm</em></label>
+    </div>
+    <button class="btn pri big1" id="fGo" type="button">호수 찾기</button>
+    <div id="fRes" class="hide" aria-live="polite"></div>
+  </section>
+
+  <!-- ══════════ 사진 비율로 고르기 ══════════ -->
+  <section class="card" id="photoCard">
+    <h2><span>🖼️ 사진·그림 비율로 고르기</span></h2>
+    <p class="lead">옮겨 그릴 사진이나 캔버스 액자로 뽑을 사진을 고르면, <b>잘리는 부분이 가장 적은 캔버스</b>를 찾고 <b>옮겨 그리기 격자</b>를 얹어 드려요. 사진은 이 기기 안에서만 쓰고 어디로도 보내지 않아요.</p>
+    <label class="filebtn btn pri big1" for="pFile">사진 고르기<input id="pFile" type="file" accept="image/*"></label>
+    <button class="btn" id="pSample" type="button" style="width:100%;margin-top:8px">사진 없이 견본 그림으로 해 보기</button>
+    <div id="pBody" class="hide">
+      <p class="pinfo" id="pInfo"></p>
+      <div class="row"><span class="rl">호수 고르기 <small>원하는 크기를 먼저 골라요</small></span>
+        <select id="pSel" aria-label="캔버스 호수"></select></div>
+      <div class="row"><span class="rl">꼴 고르기 <small>같은 호수의 F·P·M·S 를 잘리는 정도가 적은 순서로</small></span>
+        <div class="pick" id="pPick"></div></div>
+      <div class="row"><span class="rl">맞추는 방법</span>
+        <div class="seg s3" id="pFitRow"><button type="button" data-f="cover">꽉 채우기(잘라 냄)</button><button type="button" data-f="contain">다 보이게(여백)</button><button type="button" data-f="rot">방향 바꾸기</button></div></div>
+      <div class="row"><span class="rl">옮겨 그리기 격자</span>
+        <div class="seg" id="pGridRow"><button type="button" data-g="0">없음</button><button type="button" data-g="3">3×3 칸</button><button type="button" data-g="4">4×4 칸</button><button type="button" data-g="5">5cm 칸</button></div></div>
+      <div class="cvwrap"><canvas id="pCanvas" width="900" height="700" aria-label="캔버스 비율로 맞춘 사진 미리보기"></canvas></div>
+      <p class="muted small" id="pNote" style="margin:8px 0 0"></p>
+      <div class="actions">
+        <button class="btn pri" id="pSave" type="button">격자 사진 저장</button>
+        <button class="btn" id="pDetail" type="button">이 캔버스 자세히</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 벽에 걸기 ══════════ -->
+  <section class="card" id="wallCard">
+    <h2><span>🛋️ 벽에 걸면 어떤 크기가 좋을까?</span></h2>
+    <p class="lead">그림 아래 가구의 폭을 넣으면 어울리는 크기(가구 폭의 약 2/3~3/4)를 골라, 키 170cm 사람과 함께 <b>실제 비율로</b> 그려 드려요.</p>
+    <div class="row"><span class="rl">그림 아래 가구</span><select id="wFurn" aria-label="그림 아래 가구"></select></div>
+    <div class="dims w3">
+      <label for="wFw"><span>가구 폭</span><input id="wFw" type="number" inputmode="numeric" min="0" max="600" step="1"><em>cm</em></label>
+      <label for="wWall"><span>벽 폭</span><input id="wWall" type="number" inputmode="numeric" min="60" max="1200" step="1"><em>cm</em></label>
+      <label for="wCeil"><span>천장 높이</span><input id="wCeil" type="number" inputmode="numeric" min="180" max="600" step="1"><em>cm</em></label>
+    </div>
+    <p class="wrec" id="wRec"></p>
+    <div class="row"><span class="rl">어울리는 캔버스 <small>누르면 그림에 걸어 봐요</small></span><div class="pick" id="wPick"></div></div>
+    <div class="row"><span class="rl">방향과 개수</span>
+      <div class="seg" id="wModeRow"><button type="button" data-m="h">가로로 1점</button><button type="button" data-m="v">세로로 1점</button><button type="button" data-m="2">세로 2점 나란히</button><button type="button" data-m="3">세로 3점 나란히</button></div></div>
+    <div class="cvwrap"><canvas id="wCanvas" width="1000" height="640" aria-label="벽에 캔버스를 건 모습을 실제 비율로 그린 그림"></canvas></div>
+    <p class="muted small" id="wNote" style="margin:8px 0 0"></p>
+    <div class="actions">
+      <button class="btn pri" id="wSave" type="button">이 그림 저장</button>
+      <button class="btn" id="wDetail" type="button">이 캔버스 자세히</button>
+    </div>
+  </section>
+
+  <!-- 광고 자리 ③ 완료 카드 · 300×250 — 그림을 저장한 뒤에만 본문에 펼친다(화면을 덮지 않는다) -->
+  <section class="card hide" id="doneCard" aria-live="polite">
+    <h2><span>✅ 저장 완료</span><button class="mini" id="doneX" type="button">닫기</button></h2>
+    <p class="dmsg" id="doneMsg"></p>
+    <ol class="dsteps" id="doneSteps"></ol>
+    <div class="dwarn hide" id="doneInapp">앱 안에서는 그림 저장이 안 될 수 있어요. <button type="button" id="doneGo">다른 브라우저로 열기</button></div>
+    <div id="doneAd"><span class="ad-lab">광고</span><div class="ad-slot" id="ad-done"></div></div>
+  </section>
+</main>
+
+<aside class="side">
+  <!-- 광고 자리 ② PC 옆 칸 맨 위 · 320×50 (휴대폰에서는 숨김) -->
+  <div class="ad-slot" id="ad-side"></div>
+  <section class="card" id="quickCard">
+    <h2>자주 찾는 크기</h2>
+    <div class="quick" id="quick"></div>
+  </section>
+  <section class="card how">
+    <h2>F·P·M·S 는 이런 뜻이에요</h2>
+    <dl>
+      <dt>F · 인물형 (Figure)</dt><dd>정사각형에 가까운 꼴. 사람·정물에 많이 써요.</dd>
+      <dt>P · 풍경형 (Paysage)</dt><dd>F 보다 짧은 변이 조금 짧아 길쭉해요.</dd>
+      <dt>M · 해경형 (Marine)</dt><dd>가장 길쭉해요. 바다·수평선처럼 넓은 장면에.</dd>
+      <dt>S · 정사각형 (Square)</dt><dd>한 변이 같은 호수 F 의 긴 변과 같아요.</dd>
+    </dl>
+    <p class="muted small" style="margin:10px 0 0">같은 호수라면 <b>긴 변은 넷 다 같고</b>, 짧은 변만 F &gt; P &gt; M 순으로 짧아져요.</p>
+  </section>
+</aside>
+</div>
+
+<div id="info">
+<section class="card" id="guide">
+  <h2>캔버스 「호수」는 어떻게 읽나요?</h2>
+  <p>캔버스 크기는 「10호」「20호」처럼 <b>호(號)</b>라는 번호로 부릅니다. 번호가 클수록 크고, 0호(18×14cm)부터 500호(333.3×248.5cm)까지 24단계가 있어요. 번호와 크기가 정비례하지는 않습니다 — 10호(53×45.5cm)의 넓이는 5호(35×27cm)의 2.5배쯤입니다.</p>
+  <p>호수 뒤의 영문자는 <b>꼴(비율)</b>을 뜻합니다. 같은 호수라면 긴 변은 똑같고 짧은 변만 F(인물) → P(풍경) → M(해경) 순서로 짧아져요. 그래서 「10호」라고만 말하면 보통 F형을 가리키지만, 주문할 때는 「10호 P」처럼 꼴까지 적는 것이 안전합니다.</p>
+  <p>국내 화방에서 쓰는 호수 치수는 일본 규격에서 왔습니다. 프랑스의 그림 틀 규격을 옛 일본 길이 단위(척·촌)로 옮겼다가 미터법으로 바꾼 값이라, 프랑스 규격과는 조금씩 다릅니다. 이 도구의 표는 일본 무사시노미술대학 용어집에 실린 표준 치수표를 따랐어요.</p>
+</section>
+
+<section class="card">
+  <h2>어디에 몇 호를 많이 쓸까?</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>쓰임</th><th>많이 쓰는 크기</th><th>참고</th></tr></thead>
+    <tbody>
+      <tr><td>처음 그려 보는 취미 그림</td><td>3호~6호 (27~41cm)</td><td>책상 위에서 한 번에 끝내기 좋은 크기</td></tr>
+      <tr><td>책장·현관·복도</td><td>6호~12호 (41~61cm)</td><td>가까이서 보는 자리라 작아도 충분해요</td></tr>
+      <tr><td>2인 소파 위</td><td>20호~30호 (73~91cm)</td><td>소파 폭 160cm 의 2/3 ≈ 107cm 안쪽</td></tr>
+      <tr><td>3인 소파·거실 큰 벽</td><td>40호~60호 (100~130cm)</td><td>소파 폭 210cm 의 2/3 ≈ 140cm 안쪽</td></tr>
+      <tr><td>공모전·전시</td><td>대회마다 달라요</td><td>요강의 「호수 이내」 규정을 꼭 확인하세요</td></tr>
+    </tbody>
+  </table></div>
+  <p>위 크기는 흔히 쓰는 예일 뿐 정답은 아닙니다. 벽에 걸 그림은 아래 가구 폭의 <b>2/3~3/4</b> 정도, 그림 가운데가 바닥에서 <b>145~150cm</b> 높이에 오게 걸면 안정돼 보인다는 것이 널리 쓰이는 요령이에요. 「벽에 걸기」 칸에서 가구 폭만 넣으면 이 요령대로 골라 그려 줍니다.</p>
+</section>
+
+<section class="card">
+  <h2>사진을 캔버스로 옮길 때 — 비율부터 맞추세요</h2>
+  <p>휴대폰 사진은 대개 4:3(1.33) 이나 16:9(1.78) 비율인데, 캔버스는 대체로 F형이 1.2~1.3, P형이 1.3~1.5, M형이 1.5~1.8 안팎입니다(호수마다 조금씩 달라요). 비율이 다르면 꽉 채울 때 사진 끝이 잘리고, 다 보이게 하면 여백이 생겨요. 「사진 비율로 고르기」는 캔버스마다 잘려 나가는 넓이를 계산해 적은 순서로 보여 줍니다.</p>
+  <p>보고 그릴 때는 <b>격자 옮겨 그리기</b>가 편합니다. 사진 위에 3×3 이나 4×4 칸을 긋고, 캔버스에도 같은 칸을 연필로 옅게 그은 다음 한 칸씩 옮기면 비율이 크게 어긋나지 않아요. 「5cm 칸」을 고르면 실제 캔버스에서 5cm 마다 줄을 긋는 격자가 됩니다.</p>
+</section>
+
+<section class="card faq">
+  <h2>자주 묻는 질문</h2>
+  <details><summary>10호 캔버스는 몇 cm 인가요?</summary>
+    <p>10호 F 는 53 × 45.5cm, 10호 P 는 53 × 41cm, 10호 M 은 53 × 33.3cm, 10호 S 는 53 × 53cm 입니다. 「10호」라고만 하면 보통 F 형을 뜻해요.</p></details>
+  <details><summary>1호를 22.7 × 15.8cm 로 적은 표도 있던데요?</summary>
+    <p>22.7 × 15.8cm 는 「SM」이라는 별도 규격(F 에만 있음)입니다. 표준 1호 F 는 22 × 16cm 예요. 표마다 섞여 적혀 있어서 헷갈리기 쉬우니, 이 도구는 둘을 나눠 적었습니다(F 표의 SM 줄).</p></details>
+  <details><summary>파는 캔버스가 표와 몇 mm 다른데요?</summary>
+    <p>틀(나무 프레임)을 짜고 천을 씌우는 방식에 따라 제조사마다 몇 mm 차이가 날 수 있어요. 액자에 넣거나 공모전 규격을 맞춰야 한다면 사려는 제품의 실제 치수를 꼭 확인하세요.</p></details>
+  <details><summary>원형 캔버스나 아주 길쭉한 캔버스는요?</summary>
+    <p>원형 캔버스는 대개 지름(cm)으로 팔고, 호수 표기는 업체마다 달라 이 표에 넣지 않았습니다. 가로로 아주 긴 변형 캔버스도 표준 호수가 없어요. 이런 캔버스는 「크기로 호수 찾기」에 가로·세로를 넣어 가까운 표준 크기와 견주어 보세요.</p></details>
+  <details><summary>캔버스 액자는 캔버스보다 얼마나 큰가요?</summary>
+    <p>틀 없이 캔버스 옆면까지 그림이 이어지게 그대로 거는 경우가 많고, 액자에 넣으면 액자 테 폭만큼 커집니다. 테 폭은 제품마다 달라 이 도구는 캔버스 크기만 다뤄요.</p></details>
+  <details><summary>올린 사진은 어디에 저장되나요?</summary>
+    <p>어디에도 보내지 않습니다. 사진은 브라우저 안에서만 읽어 그림으로 그리고, 페이지를 닫으면 사라져요. 단위·가구 같은 설정만 이 기기에 남습니다.</p></details>
+</section>
+
+<section class="card">
+  <h2>같이 보면 좋은 도구</h2>
+  <div class="rel"><a href="https://hwj-hub.github.io/image_resize/" target="_blank" rel="noopener">사진 크기 조절</a><a href="https://hwj-hub.github.io/poster_print/" target="_blank" rel="noopener">포스터 분할 인쇄</a><a href="https://hwj-hub.github.io/color_palette/" target="_blank" rel="noopener">색 조합 팔레트</a><a href="https://hwj-hub.github.io/furniture_layout/" target="_blank" rel="noopener">가구 배치 시뮬레이션</a><a href="https://hwj-hub.github.io/coloring_page/" target="_blank" rel="noopener">색칠공부 도안 만들기</a><a href="https://hwj-hub.github.io/pixel_art/" target="_blank" rel="noopener">픽셀아트 만들기</a></div>
+</section>
+</div>
+
+<footer>캔버스 사이즈표 · 무료 · 회원가입 없음 · 사진은 서버로 보내지 않습니다<br>치수는 일본 표준 캔버스 규격을 따른 참고값이며, 제조사마다 몇 mm 차이가 날 수 있습니다. 구매·출품 전에는 제품과 요강의 실제 치수를 확인하세요.</footer>
+</div>
+
+<!-- 앱 안(네이버·카카오톡 등) 안내 창 -->
+<div class="iamodal" id="iaModal" role="dialog" aria-modal="true" aria-labelledby="iaTitle">
+  <div class="iasheet">
+    <div class="iaic">📱</div>
+    <h2 id="iaTitle">앱 안에서는 그림 저장이 안 될 수 있습니다</h2>
+    <p class="iap" id="iaDesc"></p>
+    <ol class="iasteps" id="iaSteps"></ol>
+    <button class="iabtn" id="iaGo2" type="button">크롬에서 열기</button>
+    <p class="iafine"><button type="button" id="iaStay">그냥 볼게요</button></p>
+  </div>
+</div>
+<!-- 광고 자리 ④ 하단 오버형 · 320×50 — 아래쪽 안내 글을 읽는 구간에서만 올라오고, 표·찾기·사진·벽 카드를 보는 중에는 내려가 있습니다. -->
+<div id="anchor"><span class="amk">광고</span><div class="ad-slot" id="ad-anchor"></div>
+  <button class="axl" id="anchorX" type="button" aria-label="광고 닫기">✕</button></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ════════════════════════════════════════════════════════════
+   캔버스 사이즈표 — 라이브러리 없이 순수 JS, 서버 없음
+   F·P·M·S 0~500호 표(cm·mm·인치) · 크기로 호수 찾기 · 사진 비율·격자
+   벽에 걸기(가구 폭 2/3~3/4, 사람과 같은 축척) · 링크(#c=F10) · PNG 저장
+   ════════════════════════════════════════════════════════════ */
+const $ = id => document.getElementById(id);
+const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const esc = s => String(s).replace(/[&<>"']/g, c => ESC[c]);
+let toastT = 0;
+function toast(msg, ms) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2600);
+}
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ── 받침 따라 조사 ── 이름 뒤에는 되도록 「님」을 붙여 조사를 피하지만, 그래도 필요한 곳에서 쓴다 */
+function hasBatchim(s) {
+  const c = String(s).trim().slice(-1); const code = c.charCodeAt(0);
+  if (code >= 0xAC00 && code <= 0xD7A3) return (code - 0xAC00) % 28 !== 0;
+  if (/[0-9]/.test(c)) return '0136789'.indexOf(c) >= 0;
+  if (/[a-z]/i.test(c)) return /[lmnr]/i.test(c);
+  return false;
+}
+const josa = (s, a, b) => s + (hasBatchim(s) ? a : b);
+
+function copyText(text, okMsg) {
+  const done = () => toast(okMsg || '복사했어요.');
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done)); return; }
+  } catch (e) { /* 아래로 */ }
+  fallbackCopy(text, done);
+}
+const canvasBlob = (cv, type, q) => new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('toBlob')), type || 'image/png', q));
+function download(blob, name) {
+  if (IA.on) { downloadInApp(blob, name); return; }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('canvas_size.' + k) || 'null'); localStorage.setItem('canvas_size.' + k, JSON.stringify(v)); } catch (e) { return null; } }
+
+const baseUrl = () => location.href.split('#')[0].split('?')[0];
+function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+/* ════════════════════════════════════════════════════════════
+   캔버스 표준 치수 (mm · 긴 변 × 짧은 변)
+   출처: 무사시노미술대학 「MAU Art & Design Glossary」 Standard Canvas Sizes 표
+   (일본 규격 — 프랑스 규격을 척·촌으로 옮겼다가 미터법으로 바꾼 값. 국내 화방 표도 이 값을 쓴다)
+   · S(정사각)는 같은 호수 F 의 긴 변을 한 변으로 한다
+   · SM(227×158)과 130호(1940×1620)는 F 에만 있는 특수 규격
+   · 제조사마다 몇 mm 차이가 날 수 있다
+   ════════════════════════════════════════════════════════════ */
+const NUMS = [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150, 200, 300, 500];
+const LONG = [180, 220, 240, 273, 333, 350, 410, 455, 530, 606, 652, 727, 803, 910, 1000, 1167, 1303, 1455, 1620, 1940, 2273, 2590, 2910, 3333];
+const SHORT = {
+  F: [140, 160, 190, 220, 242, 270, 318, 380, 455, 500, 530, 606, 652, 727, 803, 910, 970, 1120, 1303, 1303, 1818, 1940, 2182, 2485],
+  P: [120, 140, 160, 190, 220, 240, 273, 333, 410, 455, 500, 530, 606, 652, 727, 803, 894, 970, 1120, 1120, 1620, 1818, 1970, 2182],
+  M: [100, 120, 140, 160, 190, 220, 242, 273, 333, 410, 455, 500, 530, 606, 652, 727, 803, 894, 970, 970, 1455, 1620, 1818, 1970]
+};
+const TYPES = {
+  F: { name: '인물형', en: 'Figure', desc: '사람·정물을 그리기 좋은, 정사각형에 가까운 꼴' },
+  P: { name: '풍경형', en: 'Paysage', desc: 'F 보다 조금 길쭉한 꼴 — 풍경에 많이 쓴다' },
+  M: { name: '해경형', en: 'Marine', desc: '가장 길쭉한 꼴 — 바다·수평선 같은 넓은 장면' },
+  S: { name: '정사각형', en: 'Square', desc: '가로세로가 같은 꼴 — 한 변은 같은 호수 F 의 긴 변' }
+};
+const TYPE_ORDER = ['F', 'P', 'M', 'S'];
+
+/* 모든 캔버스를 한 줄 목록으로 — { t:'F', n:10, key:'F10', L:530, S:455, sp:false } */
+const CANVASES = (() => {
+  const out = [];
+  NUMS.forEach((n, i) => {
+    ['F', 'P', 'M'].forEach(t => out.push({ t, n, key: t + n, L: LONG[i], S: SHORT[t][i] }));
+    out.push({ t: 'S', n, key: 'S' + n, L: LONG[i], S: LONG[i] });
+  });
+  out.push({ t: 'F', n: 'SM', key: 'FSM', L: 227, S: 158, sp: true });
+  out.push({ t: 'F', n: 130, key: 'F130', L: 1940, S: 1620, sp: true });
+  return out;
+})();
+const BY_KEY = Object.fromEntries(CANVASES.map(c => [c.key, c]));
+/* 같은 형 안에서 크기 순서 (SM 은 1호와 2호 사이, 130호는 120호와 150호 사이) */
+function typeList(t) {
+  return CANVASES.filter(c => c.t === t).sort((a, b) => a.L - b.L || a.S - b.S);
+}
+const cName = c => (c.n === 'SM' ? 'SM' : c.n + '호') + ' ' + c.t;
+const cLong = c => (c.n === 'SM' ? 'SM 규격' : c.n + '호') + ' ' + c.t + ' · ' + TYPES[c.t].name;
+
+/* 자주 찾는 크기 — 옆 칸 빠른 단추 */
+const QUICK = ['F0', 'F4', 'F6', 'F10', 'F20', 'F30', 'F50', 'F100', 'P10', 'P20', 'S10', 'M10'];
+
+/* 가구 — 벽에 걸 때 기준 폭(cm)·높이(cm). 그림은 가구 폭의 2/3~3/4 정도가 어울린다는 흔한 인테리어 요령을 쓴다 */
+const FURN = {
+  sofa3: { name: '3인 소파', w: 210, h: 85, seat: 42 },
+  sofa2: { name: '2인 소파', w: 160, h: 85, seat: 42 },
+  bedQ: { name: '퀸 침대 머리판', w: 160, h: 100, seat: 0 },
+  bedS: { name: '싱글 침대 머리판', w: 100, h: 95, seat: 0 },
+  table: { name: '식탁', w: 140, h: 75, seat: 0 },
+  console: { name: '콘솔·수납장', w: 100, h: 80, seat: 0 },
+  none: { name: '가구 없음(빈 벽)', w: 0, h: 0, seat: 0 }
+};
+
+/* ════════════════════════════════════════════════════════════
+   화면 — 호수표 · 자세히 · 크기로 찾기 · 사진 비율 · 벽에 걸기
+   길이는 모두 mm 로 들고 다니고, 보여 줄 때만 단위를 바꾼다
+   ════════════════════════════════════════════════════════════ */
+const S = {
+  u: 'cm', t: 'F', key: '',
+  img: null, imgName: '', pNum: 10, pType: '', pFit: 'cover', pRot: false, pGrid: 0,
+  furn: 'sofa3', fw: 210, wall: 320, ceil: 240, wKey: '', wMode: 'h'
+};
+const POP = new Set(['F4', 'F6', 'F10', 'F20', 'F30', 'F50', 'F100', 'P10', 'P20', 'S10']);
+
+/* ── 단위 ── cm 는 소수 한 자리까지(끝 0 은 뺀다), 인치는 한 자리 */
+function num(mm, u) {
+  u = u || S.u;
+  if (u === 'mm') return String(Math.round(mm));
+  if (u === 'in') return (mm / 25.4).toFixed(1);
+  return String(Math.round(mm) / 10);
+}
+const unitName = u => ({ cm: 'cm', mm: 'mm', in: '인치' })[u || S.u];
+const dim = (c, u) => num(c.L, u) + ' × ' + num(c.S, u) + ' ' + unitName(u);
+const dimCm = c => num(c.L, 'cm') + ' × ' + num(c.S, 'cm') + 'cm';
+const ratio = c => c.L / c.S;
+
+/* ══════════ 호수표 ══════════ */
+function renderTable() {
+  $('unitRow').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.u === S.u)));
+  $('typeRow').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === S.t)));
+  const box = $('sizeTable');
+  if (S.t === 'all') {
+    $('typeDesc').innerHTML = '같은 호수의 네 가지 꼴을 한 줄에 놓았어요. 단위: <b>' + unitName() + '</b> · 긴 변 × 짧은 변';
+    box.className = 'stbl all';
+    let h = '<table><thead><tr><th>호수</th><th>F 인물</th><th>P 풍경</th><th>M 해경</th><th>S 정사각</th></tr></thead><tbody>';
+    NUMS.forEach(n => {
+      h += '<tr' + (POP.has('F' + n) ? ' class="pop"' : '') + '><td class="n"><button type="button" data-k="F' + n + '">' + n + '호</button></td>';
+      TYPE_ORDER.forEach(t => {
+        const c = BY_KEY[t + n];
+        h += '<td><button type="button" data-k="' + c.key + '">' + num(c.L) + '×<wbr>' + num(c.S) + '</button></td>';
+      });
+      h += '</tr>';
+    });
+    box.innerHTML = h + '</tbody></table>';
+  } else {
+    const T = TYPES[S.t];
+    $('typeDesc').innerHTML = '<b>' + S.t + ' · ' + T.name + '</b> (' + T.en + ') — ' + esc(T.desc) + '. 단위: <b>' + unitName() + '</b>';
+    box.className = 'stbl';
+    let h = '<table><thead><tr><th>호수</th><th>긴 변 × 짧은 변</th><th>넓이</th><th>비율</th></tr></thead><tbody>';
+    typeList(S.t).forEach(c => {
+      const area = c.L * c.S / 100;      /* mm² → cm² */
+      h += '<tr class="' + (POP.has(c.key) ? 'pop' : '') + (c.sp ? ' sp' : '') + '"><td class="n"><button type="button" data-k="' + c.key + '">' + (c.n === 'SM' ? 'SM' : c.n + '호') + '</button></td>' +
+        '<td><button type="button" data-k="' + c.key + '">' + num(c.L) + ' × ' + num(c.S) + '</button></td>' +
+        '<td><button type="button" data-k="' + c.key + '">' + (area >= 10000 ? (area / 10000).toFixed(2) + '㎡' : Math.round(area).toLocaleString() + 'cm²') + '</button></td>' +
+        '<td><button type="button" data-k="' + c.key + '">1 : ' + ratio(c).toFixed(2) + '</button></td></tr>';
+    });
+    box.innerHTML = h + '</tbody></table>';
+  }
+}
+function initTable() {
+  $('unitRow').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    S.u = b.dataset.u; save(); renderTable(); if (S.key) renderDetail(); if (!$('fRes').classList.contains('hide')) runFind(true);
+  });
+  $('typeRow').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    S.t = b.dataset.t; save(); renderTable();
+  });
+  $('sizeTable').addEventListener('click', e => {
+    const b = e.target.closest('button[data-k]'); if (b) openDetail(b.dataset.k, true);
+  });
+  $('tblSave').addEventListener('click', saveTable);
+  $('tblPrint').addEventListener('click', () => window.print());
+}
+
+/* ══════════ 한 캔버스 자세히 ══════════ */
+function openDetail(key, scroll) {
+  if (!BY_KEY[key]) return;
+  S.key = key;
+  $('detailCard').classList.remove('hide');
+  renderDetail();
+  if (scroll) $('detailCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  AD.sync();
+}
+function renderDetail() {
+  const c = BY_KEY[S.key]; if (!c) return;
+  $('dTitle').textContent = cLong(c);
+  $('dSize').innerHTML = esc(dim(c)) + '<small>' + (S.u === 'cm' ? num(c.L, 'mm') + ' × ' + num(c.S, 'mm') + ' mm · ' + num(c.L, 'in') + ' × ' + num(c.S, 'in') + ' 인치'
+    : num(c.L, 'cm') + ' × ' + num(c.S, 'cm') + ' cm') + '</small>';
+  const area = c.L * c.S / 100;   /* cm² */
+  const a4 = c.L * c.S / (210 * 297);
+  const facts = [
+    '넓이 <b>' + (area >= 10000 ? (area / 10000).toFixed(2) + '㎡' : Math.round(area).toLocaleString() + 'cm²') + '</b> — A4 종이 <b>' + (a4 < 10 ? a4.toFixed(1) : Math.round(a4)) + '장</b>만큼',
+    '비율 <b>1 : ' + ratio(c).toFixed(2) + '</b>' + (c.t === 'S' ? ' (정사각형)' : ' — 휴대폰 사진 4:3 은 1 : 1.33, 16:9 는 1 : 1.78'),
+    c.n === 'SM' ? '<b>SM</b>은 F 에만 있는 특수 규격이에요. 표준 1호 F 는 22 × 16cm 입니다.'
+      : c.n === 130 && c.t === 'F' ? '<b>130호</b>는 F 에만 있는 특수 규격이에요.'
+        : '세워 쓰면 <b>가로 ' + num(c.S, 'cm') + ' × 세로 ' + num(c.L, 'cm') + 'cm</b>, 눕히면 가로 ' + num(c.L, 'cm') + ' × 세로 ' + num(c.S, 'cm') + 'cm'
+  ];
+  $('dFacts').innerHTML = facts.map(f => '<li>' + f + '</li>').join('');
+  /* 같은 호수 다른 꼴 · 앞뒤 호수 */
+  const near = [];
+  if (typeof c.n === 'number' && BY_KEY['F' + c.n]) TYPE_ORDER.forEach(t => { if (t !== c.t) near.push(BY_KEY[t + c.n]); });
+  const list = typeList(c.t); const i = list.indexOf(c);
+  if (list[i - 1]) near.unshift(list[i - 1]);
+  if (list[i + 1]) near.push(list[i + 1]);
+  $('dNear').innerHTML = near.map(x => '<button type="button" data-k="' + x.key + '">' + esc(cName(x)) + ' · ' + esc(dimCm(x)) + '</button>').join('');
+  drawCompare($('dCanvas'), c);
+}
+
+/* 실제 크기 견주기 — 작은 캔버스는 A4·휴대폰과, 큰 캔버스는 키 170cm 사람과 같은 축척으로 */
+const INK = { bg: '#f7f5f0', floor: '#d9d2c5', wood: '#c9a777', cloth: '#fffdf8', edge: '#8a6d45', txt: '#2b2620', mut: '#7a7267', acc: '#4f46e5', acc2: '#0d9488', paper: '#ffffff', person: '#9aa3b5' };
+function drawCompare(cv, c) {
+  const g = cv.getContext('2d'); const W = cv.width, H = cv.height;
+  g.fillStyle = INK.bg; g.fillRect(0, 0, W, H);
+  const small = c.L <= 700;
+  const items = [];
+  /* 캔버스는 눕혀서(긴 변이 가로) 세운다. 정사각은 그대로 */
+  items.push({ kind: 'canvas', w: c.L, h: c.S, label: cName(c) });
+  if (small) {
+    items.push({ kind: 'paper', w: 210, h: 297, label: 'A4 종이' });
+    items.push({ kind: 'phone', w: 72, h: 150, label: '휴대폰' });
+  } else {
+    items.push({ kind: 'person', w: 480, h: 1700, label: '키 170cm' });
+    if (c.L > 2000) items.push({ kind: 'door', w: 900, h: 2100, label: '방문 90×210' });
+  }
+  const gap = small ? 60 : 300;   /* mm */
+  const totW = items.reduce((s, it) => s + it.w, 0) + gap * (items.length - 1);
+  const maxH = Math.max(...items.map(it => it.h));
+  const base = H - 80;
+  const sc = Math.min((W - 80) / totW, (base - 60) / maxH);
+  let x = (W - totW * sc) / 2;
+  g.fillStyle = INK.floor; g.fillRect(0, base, W, 3);
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  items.forEach(it => {
+    const w = it.w * sc, h = it.h * sc, y = base - h;
+    if (it.kind === 'canvas') {
+      g.fillStyle = INK.edge; g.fillRect(x + 3, y + 3, w, h);
+      g.fillStyle = INK.wood; g.fillRect(x, y, w, h);
+      g.fillStyle = INK.cloth; g.fillRect(x + Math.max(1.5, w * .012), y + Math.max(1.5, h * .012), w - 2 * Math.max(1.5, w * .012), h - 2 * Math.max(1.5, h * .012));
+      g.strokeStyle = INK.acc; g.lineWidth = 2; g.strokeRect(x, y, w, h);
+      /* 치수 */
+      g.fillStyle = INK.acc; g.font = '800 ' + clamp(Math.round(w / 8), 16, 30) + 'px "Malgun Gothic",sans-serif';
+      g.textBaseline = 'middle';
+      g.fillText(num(it.w, 'cm') + ' × ' + num(it.h, 'cm') + 'cm', x + w / 2, y + h / 2, w - 8);
+      g.textBaseline = 'top';
+    } else if (it.kind === 'paper') {
+      g.fillStyle = '#e4e0d8'; g.fillRect(x + 2, y + 2, w, h);
+      g.fillStyle = INK.paper; g.fillRect(x, y, w, h); g.strokeStyle = '#bdb6aa'; g.lineWidth = 1; g.strokeRect(x, y, w, h);
+      g.fillStyle = '#d6d0c5'; for (let k = 1; k < 7; k++) g.fillRect(x + w * .14, y + h * (.12 + k * .1), w * .72, 2);
+    } else if (it.kind === 'phone') {
+      roundRect(g, x, y, w, h, Math.min(w, h) * .14); g.fillStyle = '#2b2f3a'; g.fill();
+      roundRect(g, x + w * .07, y + h * .05, w * .86, h * .9, Math.min(w, h) * .08); g.fillStyle = '#7fa4d8'; g.fill();
+    } else if (it.kind === 'person') {
+      drawPerson(g, x + w / 2, base, h);
+    } else if (it.kind === 'door') {
+      g.fillStyle = '#e8dcc7'; g.fillRect(x, y, w, h); g.strokeStyle = '#b39b78'; g.lineWidth = 2; g.strokeRect(x, y, w, h);
+      g.beginPath(); g.arc(x + w * .85, y + h * .52, Math.max(2, w * .03), 0, Math.PI * 2); g.fillStyle = '#8a6d45'; g.fill();
+    }
+    g.fillStyle = it.kind === 'canvas' ? INK.acc : INK.mut;
+    g.font = (it.kind === 'canvas' ? '800 26px' : '700 22px') + ' "Malgun Gothic",sans-serif';
+    g.fillText(it.label, x + w / 2, base + 14, Math.max(w + gap * sc - 6, 60));
+    x += w + gap * sc;
+  });
+  g.textAlign = 'left'; g.fillStyle = INK.mut; g.font = '700 20px "Malgun Gothic",sans-serif';
+  g.fillText('같은 축척으로 그렸어요', 18, 16);
+}
+function roundRect(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+/* 사람 실루엣 — 발이 floorY, 키 h(px) */
+function drawPerson(g, cx, floorY, h, col) {
+  g.fillStyle = col || INK.person;
+  const hr = h * .066;
+  g.beginPath(); g.arc(cx, floorY - h + hr, hr, 0, Math.PI * 2); g.fill();
+  roundRect(g, cx - h * .12, floorY - h + hr * 2.25, h * .24, h * .4, h * .06); g.fill();          /* 몸통 */
+  roundRect(g, cx - h * .105, floorY - h * .5, h * .095, h * .5, h * .03); g.fill();                  /* 다리 */
+  roundRect(g, cx + h * .01, floorY - h * .5, h * .095, h * .5, h * .03); g.fill();
+  roundRect(g, cx - h * .165, floorY - h + hr * 2.4, h * .05, h * .36, h * .025); g.fill();          /* 팔 */
+  roundRect(g, cx + h * .115, floorY - h + hr * 2.4, h * .05, h * .36, h * .025); g.fill();
+}
+function initDetail() {
+  $('dClose').addEventListener('click', () => { $('detailCard').classList.add('hide'); S.key = ''; if (/^#c=/.test(location.hash)) history.replaceState(null, '', baseUrl()); AD.sync(); });
+  $('dNear').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) openDetail(b.dataset.k); });
+  $('dLink').addEventListener('click', () => copyText(baseUrl() + '#c=' + S.key, '이 캔버스 링크를 복사했어요.'));
+  $('dWall').addEventListener('click', () => { const c = BY_KEY[S.key]; S.wKey = S.key; S.wMode = c.t === 'S' ? 'h' : S.wMode === 'v' ? 'v' : 'h'; renderWall(); $('wallCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('dPhoto').addEventListener('click', () => {
+    const c = BY_KEY[S.key];
+    if (typeof c.n === 'number') { S.pNum = c.n; S.pType = c.t; }
+    if (S.img) renderPhoto();
+    $('photoCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!S.img) toast('사진을 고르면 ' + cName(c) + ' 비율로 맞춰 보여 드려요.');
+  });
+}
+
+/* ══════════ 크기로 호수 찾기 ══════════ */
+function runFind(quiet) {
+  const w = parseFloat($('fW').value), h = parseFloat($('fH').value);
+  if (!(w > 0) || !(h > 0)) { if (!quiet) toast('가로와 세로를 cm 로 넣어 주세요.'); return; }
+  if (w > 600 || h > 600) { toast('600cm 까지만 찾을 수 있어요.'); return; }
+  const L = Math.max(w, h) * 10, Sm = Math.min(w, h) * 10;
+  const near = CANVASES.map(c => ({ c, d: Math.hypot(c.L - L, c.S - Sm) })).sort((a, b) => a.d - b.d).slice(0, 6);
+  const fitOut = CANVASES.filter(c => c.L >= L - 2 && c.S >= Sm - 2).sort((a, b) => a.L * a.S - b.L * b.S)[0];
+  const fitIn = CANVASES.filter(c => c.L <= L + 2 && c.S <= Sm + 2).sort((a, b) => b.L * b.S - a.L * a.S)[0];
+  const top = near[0];
+  const diff = (a, b) => { const d = Math.round(a - b) / 10; return d === 0 ? '같음' : (d > 0 ? d + 'cm 큼' : -d + 'cm 작음'); };
+  let h2 = '<p class="fsum">';
+  if (top.d <= 8) h2 += '넣은 크기 ' + num(L, 'cm') + ' × ' + num(Sm, 'cm') + 'cm 는 <b>' + esc(cLong(top.c)) + '</b>' + josa(cLong(top.c), '과', '와').slice(cLong(top.c).length) + ' 거의 같아요(' + esc(dimCm(top.c)) + ').';
+  else h2 += '넣은 크기 ' + num(L, 'cm') + ' × ' + num(Sm, 'cm') + 'cm 와 딱 맞는 표준 캔버스는 없어요. 가장 가까운 것은 <b>' + esc(cLong(top.c)) + '</b>(' + esc(dimCm(top.c)) + ')입니다.';
+  h2 += '</p>';
+  h2 += '<p class="fhead">가장 가까운 크기</p><ul class="fres">';
+  near.forEach(({ c, d }) => {
+    const ok = d <= 8;
+    h2 += '<li><button type="button" data-k="' + c.key + '"><span class="fn">' + esc(cName(c)) + '</span><span class="fd">' + esc(dim(c)) +
+      '<small>긴 변 ' + diff(c.L, L) + ' · 짧은 변 ' + diff(c.S, Sm) + '</small></span>' + (ok ? '<span class="fb">거의 같음</span>' : '') + '</button></li>';
+  });
+  h2 += '</ul>';
+  if (fitOut) h2 += '<p class="fhead">이 크기가 다 들어가는 가장 작은 캔버스</p><ul class="fres"><li><button type="button" data-k="' + fitOut.key + '"><span class="fn">' + esc(cName(fitOut)) + '</span><span class="fd">' + esc(dim(fitOut)) + '<small>그림·사진을 자르지 않고 옮기려면</small></span></button></li></ul>';
+  if (fitIn) h2 += '<p class="fhead">이 자리에 들어가는 가장 큰 캔버스</p><ul class="fres"><li><button type="button" data-k="' + fitIn.key + '"><span class="fn">' + esc(cName(fitIn)) + '</span><span class="fd">' + esc(dim(fitIn)) + '<small>벽·선반 자리나 액자 안쪽 크기라면</small></span><span class="fb w">이 안에 들어감</span></button></li></ul>';
+  else h2 += '<p class="muted small" style="margin:12px 0 0">이 크기 안에 들어가는 표준 캔버스는 없어요(가장 작은 0호가 18 × 14cm).</p>';
+  $('fRes').innerHTML = h2;
+  $('fRes').classList.remove('hide');
+  if (!quiet) $('fRes').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function initFind() {
+  $('fGo').addEventListener('click', () => runFind());
+  ['fW', 'fH'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); runFind(); } }));
+  $('fRes').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) openDetail(b.dataset.k, true); });
+}
+
+/* ══════════ 사진 비율로 고르기 ══════════ */
+/* 꽉 채울 때 잘려 나가는 넓이 비율(0~1) — 사진 비율 R, 캔버스 비율 r(둘 다 긴/짧) 이고 방향을 맞췄다고 본다 */
+const cropLoss = (R, r) => 1 - Math.min(R, r) / Math.max(R, r);
+function photoR() { const w = S.img.width, h = S.img.height; return Math.max(w, h) / Math.min(w, h); }
+function photoLand() { return S.img.width >= S.img.height; }
+function setImage(img, name) {
+  S.img = img; S.imgName = name || '';
+  const R = photoR();
+  /* 사진 비율에 가장 잘 맞는 꼴로 시작(호수는 지금 고른 것 유지) */
+  const at = TYPE_ORDER.map(t => BY_KEY[t + S.pNum]).sort((a, b) => cropLoss(R, ratio(a)) - cropLoss(R, ratio(b)));
+  S.pType = at[0].t; S.pRot = false;
+  $('pBody').classList.remove('hide');
+  renderPhoto();
+}
+function curPhotoCanvas() { return BY_KEY[S.pType + S.pNum] || BY_KEY['F10']; }
+function renderPhoto() {
+  if (!S.img) return;
+  const R = photoR();
+  const land = photoLand();
+  const best = CANVASES.filter(c => typeof c.n === 'number' && c.n >= 1 && c.n <= 100)
+    .map(c => ({ c, l: cropLoss(R, ratio(c)) })).sort((a, b) => a.l - b.l).slice(0, 3);
+  const w = S.img.width, h = S.img.height;
+  $('pInfo').innerHTML = (S.imgName ? esc(S.imgName.slice(0, 40)) + ' · ' : '') + w + ' × ' + h + ' 픽셀, 비율 <b>1 : ' + R.toFixed(2) + '</b> (' + (land ? '가로' : w === h ? '정사각' : '세로') + ' 사진)' +
+    '<br>1~100호 가운데 가장 잘 맞는 캔버스: ' + best.map(b => '<b>' + esc(cName(b.c)) + '</b>(잘림 ' + Math.round(b.l * 100) + '%)').join(', ');
+  /* 호수 고르기 */
+  const sel = $('pSel');
+  if (!sel.options.length) sel.innerHTML = NUMS.map(n => '<option value="' + n + '">' + n + '호 (긴 변 ' + num(LONG[NUMS.indexOf(n)], 'cm') + 'cm)</option>').join('');
+  sel.value = String(S.pNum);
+  /* 같은 호수 네 꼴 — 잘림 적은 순서 */
+  const four = TYPE_ORDER.map(t => BY_KEY[t + S.pNum]).map(c => ({ c, l: cropLoss(R, ratio(c)) })).sort((a, b) => a.l - b.l);
+  $('pPick').innerHTML = four.map(({ c, l }) => '<button type="button" data-t="' + c.t + '" aria-pressed="' + (c.t === S.pType) + '">' + esc(cName(c)) + ' <small>' + esc(dimCm(c)) + ' · 잘림 ' + Math.round(l * 100) + '%</small></button>').join('');
+  $('pFitRow').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === 'rot' ? S.pRot : b.dataset.f === S.pFit)));
+  $('pGridRow').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.g) === S.pGrid)));
+  const c = curPhotoCanvas();
+  const out = drawPhoto($('pCanvas'), 900, 700, c);
+  const lossPct = Math.round(cropLoss(R, ratio(c)) * 100);
+  let note = '캔버스 ' + (out.cLand ? '가로 ' + num(c.L, 'cm') + ' × 세로 ' + num(c.S, 'cm') : '가로 ' + num(c.S, 'cm') + ' × 세로 ' + num(c.L, 'cm')) + 'cm 에 맞췄어요. ';
+  if (out.mismatch) note += '사진과 캔버스 방향이 달라 많이 잘리거나 여백이 커요. ';
+  else if (S.pFit === 'cover') note += lossPct ? '사진의 ' + (out.cutSide === 'h' ? '양옆이' : '위아래가') + ' 모두 합쳐 ' + lossPct + '% 잘려요.' : '사진이 거의 그대로 들어가요.';
+  else note += lossPct ? '사진이 다 보이고 ' + (out.cutSide === 'h' ? '위아래' : '양옆') + '에 여백이 생겨요.' : '사진이 거의 그대로 들어가요.';
+  if (S.pGrid === 5) note += ' 격자 한 칸은 실제 캔버스에서 5 × 5cm 예요.';
+  else if (S.pGrid) note += ' 캔버스에도 같은 ' + S.pGrid + '×' + S.pGrid + ' 칸을 연필로 옅게 긋고 한 칸씩 옮겨 그려 보세요(한 칸 ' + num((out.cLand ? c.L : c.S) / S.pGrid, 'cm') + ' × ' + num((out.cLand ? c.S : c.L) / S.pGrid, 'cm') + 'cm).';
+  $('pNote').textContent = note;
+}
+/* 사진을 캔버스 비율로 그린다 — 미리보기는 상자(boxW×boxH) 안 가운데, 저장은 그림만 */
+function drawPhoto(cv, boxW, boxH, c, forSave) {
+  const land = photoLand();
+  let cLand = c.t === 'S' ? true : land;
+  if (S.pRot && c.t !== 'S') cLand = !cLand;
+  const cw = cLand ? c.L : c.S, ch = cLand ? c.S : c.L;   /* mm */
+  let W, H, ox = 0, oy = 0, pw, ph;
+  if (forSave) {
+    const long = 2000; pw = cw >= ch ? long : Math.round(long * cw / ch); ph = cw >= ch ? Math.round(long * ch / cw) : long;
+    W = pw; H = ph; cv.width = W; cv.height = H;
+  } else {
+    cv.width = boxW; cv.height = boxH; W = boxW; H = boxH;
+    const pad = 52; const sc = Math.min((W - pad * 2) / cw, (H - pad * 2) / ch);
+    pw = cw * sc; ph = ch * sc; ox = (W - pw) / 2; oy = (H - ph) / 2;
+  }
+  const g = cv.getContext('2d');
+  g.fillStyle = forSave ? '#ffffff' : INK.bg; g.fillRect(0, 0, W, H);
+  if (!forSave) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(ox + 4, oy + 4, pw, ph); }
+  g.fillStyle = '#ffffff'; g.fillRect(ox, oy, pw, ph);
+  const iw = S.img.width, ih = S.img.height;
+  const cover = S.pFit === 'cover';
+  const k = cover ? Math.max(pw / iw, ph / ih) : Math.min(pw / iw, ph / ih);
+  const dw = iw * k, dh = ih * k;
+  g.save(); g.beginPath(); g.rect(ox, oy, pw, ph); g.clip();
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(S.img, ox + (pw - dw) / 2, oy + (ph - dh) / 2, dw, dh);
+  /* 격자 */
+  if (S.pGrid) {
+    const lw = forSave ? Math.max(2, W / 600) : 1.5;
+    const xs = [], ys = [];
+    if (S.pGrid === 5) { for (let m = 50; m < cw - 1; m += 50) xs.push(m / cw); for (let m = 50; m < ch - 1; m += 50) ys.push(m / ch); }
+    else for (let i = 1; i < S.pGrid; i++) { xs.push(i / S.pGrid); ys.push(i / S.pGrid); }
+    g.lineWidth = lw * 2.2; g.strokeStyle = 'rgba(255,255,255,.75)'; gridLines(g, ox, oy, pw, ph, xs, ys);
+    g.lineWidth = lw; g.strokeStyle = 'rgba(79,70,229,.95)'; gridLines(g, ox, oy, pw, ph, xs, ys);
+    /* 칸 이름 — 가로 1·2·3, 세로 가·나·다 */
+    if (S.pGrid !== 5) {
+      const fs = Math.round(Math.min(pw, ph) / S.pGrid * .16);
+      g.font = '800 ' + clamp(fs, 10, 60) + 'px "Malgun Gothic",sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top';
+      const KO = '가나다라마바사';
+      for (let r = 0; r < S.pGrid; r++) for (let q = 0; q < S.pGrid; q++) {
+        const t = KO[r] + (q + 1), tx = ox + pw * q / S.pGrid + fs * .4, ty = oy + ph * r / S.pGrid + fs * .3;
+        g.lineWidth = Math.max(2, fs * .18); g.strokeStyle = 'rgba(255,255,255,.85)'; g.strokeText(t, tx, ty);
+        g.fillStyle = 'rgba(79,70,229,.95)'; g.fillText(t, tx, ty);
+      }
+    }
+  }
+  g.restore();
+  if (!forSave) {
+    g.strokeStyle = INK.edge; g.lineWidth = 1.5; g.strokeRect(ox, oy, pw, ph);
+    g.fillStyle = INK.txt; g.font = '800 24px "Malgun Gothic",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'bottom';
+    g.fillText(num(cw, 'cm') + 'cm', ox + pw / 2, oy - 10);
+    g.save(); g.translate(ox - 12, oy + ph / 2); g.rotate(-Math.PI / 2); g.fillText(num(ch, 'cm') + 'cm', 0, 0); g.restore();
+  }
+  const photoWider = (iw / ih) > (cw / ch);
+  return { cLand, mismatch: c.t !== 'S' && cLand !== land && Math.abs(iw - ih) > 2, cutSide: photoWider ? 'h' : 'v' };
+}
+function gridLines(g, ox, oy, pw, ph, xs, ys) {
+  g.beginPath();
+  xs.forEach(f => { g.moveTo(ox + pw * f, oy); g.lineTo(ox + pw * f, oy + ph); });
+  ys.forEach(f => { g.moveTo(ox, oy + ph * f); g.lineTo(ox + pw, oy + ph * f); });
+  g.stroke();
+}
+/* 견본 그림 — 사진 없이 해 볼 때(4:3 풍경) */
+function sampleImage() {
+  const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 1200;
+  const g = cv.getContext('2d');
+  const sky = g.createLinearGradient(0, 0, 0, 760); sky.addColorStop(0, '#7fb4e6'); sky.addColorStop(1, '#f6d7b0');
+  g.fillStyle = sky; g.fillRect(0, 0, 1600, 1200);
+  g.fillStyle = '#fff4c7'; g.beginPath(); g.arc(1150, 380, 90, 0, Math.PI * 2); g.fill();
+  const hill = (col, y, amp, ph) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, 1200); for (let x = 0; x <= 1600; x += 20) g.lineTo(x, y + Math.sin(x / 260 + ph) * amp + Math.sin(x / 90 + ph * 2) * amp * .25); g.lineTo(1600, 1200); g.fill(); };
+  hill('#8aa6c9', 640, 70, 1); hill('#5f8f6a', 760, 55, 2.4); hill('#3f6f4c', 900, 40, 4);
+  g.fillStyle = '#2e5238'; for (let i = 0; i < 9; i++) { const x = 120 + i * 170, y = 930 + (i % 3) * 30; g.beginPath(); g.moveTo(x, y - 150); g.lineTo(x - 45, y); g.lineTo(x + 45, y); g.fill(); }
+  return cv;
+}
+async function loadFile(f) {
+  if (!f) return;
+  if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|gif|bmp|heic)$/i.test(f.name)) { toast('사진 파일을 골라 주세요.'); return; }
+  try {
+    let img;
+    if (window.createImageBitmap) { try { img = await createImageBitmap(f, { imageOrientation: 'from-image' }); } catch (e) { img = null; } }
+    if (!img) {
+      /* 문서에 붙이지 않은 img 의 width·height 는 원래 픽셀 크기다 */
+      img = await new Promise((res, rej) => { const u = URL.createObjectURL(f); const im = new Image(); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); }; im.src = u; });
+    }
+    setImage(img, f.name);
+    $('pBody').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) { toast('이 사진은 열 수 없어요. 아이폰 HEIC 사진이면 JPG 로 바꾼 뒤 올려 주세요.', 5200); }
+}
+function initPhoto() {
+  $('pFile').addEventListener('change', e => { loadFile(e.target.files[0]); e.target.value = ''; });
+  $('pSample').addEventListener('click', () => { setImage(sampleImage(), '견본 풍경 그림'); $('pBody').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('pSel').addEventListener('change', e => { S.pNum = Number(e.target.value); renderPhoto(); });
+  $('pPick').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (b) { S.pType = b.dataset.t; renderPhoto(); } });
+  $('pFitRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.f === 'rot') S.pRot = !S.pRot; else S.pFit = b.dataset.f; renderPhoto(); });
+  $('pGridRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.pGrid = Number(b.dataset.g); renderPhoto(); });
+  $('pDetail').addEventListener('click', () => openDetail(curPhotoCanvas().key, true));
+  $('pSave').addEventListener('click', savePhoto);
+}
+
+/* ══════════ 벽에 걸기 ══════════ */
+function wallRange() {
+  const f = FURN[S.furn];
+  if (S.furn !== 'none' && S.fw > 0) return { lo: S.fw * 2 / 3, hi: S.fw * 3 / 4, base: '가구 폭 ' + S.fw + 'cm 의 2/3~3/4' };
+  return { lo: S.wall / 2, hi: S.wall * 2 / 3, base: '빈 벽 폭 ' + S.wall + 'cm 의 1/2~2/3(참고값)', f };
+}
+/* 모드에 따른 전체 폭·높이(cm) — 여러 점이면 사이 간격 8cm */
+const GAP = 8;
+function artBox(c, mode) {
+  const L = c.L / 10, Sh = c.S / 10;
+  if (mode === 'h') return { w: L, h: Sh, n: 1, pw: L, ph: Sh };
+  if (mode === 'v') return { w: Sh, h: L, n: 1, pw: Sh, ph: L };
+  const n = Number(mode);
+  return { w: n * Sh + (n - 1) * GAP, h: L, n, pw: Sh, ph: L };
+}
+/* 가구 위 22cm 띄우고 천장에서 15cm 아래까지 들어가는 높이(cm) */
+function hMax() {
+  const fh = S.furn === 'none' ? 0 : FURN[S.furn].h;
+  return Math.max(30, S.ceil - 15 - (fh ? fh + 22 : 40));
+}
+function wallCands() {
+  const { lo, hi } = wallRange();
+  const mode = S.wMode;
+  const pool = CANVASES.filter(c => !c.sp && (mode === 'h' || c.t !== 'S'));
+  /* 조금 작은 쪽(2/3 의 90%)까지 넣는다 — 표준 호수 사이가 넓어 한 단계만 남는 일이 잦다 */
+  const fits = c => { const b = artBox(c, mode); return b.w >= lo * 0.9 && b.w <= hi + 1 && b.h <= hMax(); };
+  let list = pool.filter(fits);
+  S.wExact = list.length > 0;
+  if (!list.length) {
+    const mid = (lo + hi) / 2;
+    list = pool.filter(c => artBox(c, mode).h <= hMax()).sort((a, b) => Math.abs(artBox(a, mode).w - mid) - Math.abs(artBox(b, mode).w - mid)).slice(0, 4);
+  }
+  const ord = { F: 0, P: 1, M: 2, S: 3 };
+  return list.sort((a, b) => a.L - b.L || ord[a.t] - ord[b.t]).slice(0, 10);
+}
+function renderWall() {
+  const f = FURN[S.furn];
+  $('wFurn').value = S.furn;
+  $('wFw').value = S.furn === 'none' ? '' : S.fw; $('wFw').disabled = S.furn === 'none';
+  $('wWall').value = S.wall; $('wCeil').value = S.ceil;
+  $('wModeRow').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === S.wMode)));
+  const r = wallRange();
+  const cands = wallCands();
+  /* 처음 고를 때는 F·P 가운데 가장 큰 것 — 없으면 목록 가운데 */
+  if (!S.wKey || !BY_KEY[S.wKey] || (S.wMode !== 'h' && BY_KEY[S.wKey].t === 'S')) {
+    const fp = cands.filter(c => c.t === 'F' || c.t === 'P');
+    S.wKey = fp.length ? fp[fp.length - 1].key : cands.length ? cands[Math.floor((cands.length - 1) / 2)].key : 'F30';
+  }
+  const inList = cands.some(c => c.key === S.wKey);
+  const modeTxt = { h: '가로로 건 한 점', v: '세로로 건 한 점', 2: '세로 두 점을 8cm 띄워 나란히', 3: '세로 세 점을 8cm 띄워 나란히' }[S.wMode];
+  $('wRec').innerHTML = '어울리는 그림 폭: <b>' + Math.round(r.lo) + '~' + Math.round(r.hi) + 'cm</b> (' + esc(r.base) + ') · ' + esc(modeTxt) + ' 기준';
+  $('wPick').innerHTML = (S.wExact ? '' : '<span class="none">이 폭에 맞는 표준 캔버스가 없어 가까운 것을 보여 줘요.</span>') +
+    (inList ? [] : [BY_KEY[S.wKey]]).concat(cands).map(c => { const b = artBox(c, S.wMode); return '<button type="button" data-k="' + c.key + '" aria-pressed="' + (c.key === S.wKey) + '">' + esc(cName(c)) + '<small>전체 폭 ' + Math.round(b.w) + 'cm</small></button>'; }).join('');
+  const c = BY_KEY[S.wKey];
+  const info = drawWall($('wCanvas'), c);
+  const b = artBox(c, S.wMode);
+  let note = esc(cName(c)) + ' ' + (b.n > 1 ? b.n + '점' : '') + ' — 전체 폭 ' + Math.round(b.w) + 'cm, 높이 ' + num(b.h * 10, 'cm') + 'cm. 그림 가운데를 바닥에서 ' + Math.round(info.center) + 'cm 높이에 걸었어요';
+  note += f.w && S.furn !== 'none' ? '(가구 위로 ' + Math.round(info.gapAbove) + 'cm 띄움).' : '.';
+  if (b.w > (S.furn !== 'none' && S.fw ? S.fw : S.wall)) note += ' 그림이 ' + (S.furn !== 'none' && S.fw ? '가구보다' : '벽보다') + ' 넓어요.';
+  if (info.tight) note += ' 천장과 가까워 조금 답답해 보일 수 있어요.';
+  $('wNote').innerHTML = note;
+  save();
+}
+/* 벽 그림 — 바닥·벽·가구·사람·캔버스를 cm 축척 하나로 */
+function drawWall(cv, c, forSave) {
+  const W = cv.width, H = cv.height;
+  const g = cv.getContext('2d');
+  const f = FURN[S.furn];
+  const fw = S.furn === 'none' ? 0 : S.fw;
+  const b = artBox(c, S.wMode);
+  const wallW = Math.max(S.wall, fw + 120, b.w + 80);
+  const sc = Math.min((W - 40) / wallW, (H * .84) / S.ceil);
+  const floorY = H - Math.round(H * .1);
+  const wx = (W - wallW * sc) / 2;
+  const X = cm => wx + cm * sc, Y = cm => floorY - cm * sc;
+  /* 벽·바닥 */
+  g.fillStyle = '#efe9df'; g.fillRect(0, 0, W, H);
+  /* 그릴 폭(wallW)은 가구·그림이 다 들어가게 넓힐 수 있고, 실제 벽(S.wall)은 가운데에 그린다 */
+  const wl = (wallW - S.wall) / 2;
+  g.fillStyle = '#f7f3ec'; g.fillRect(X(wl), Y(S.ceil), S.wall * sc, S.ceil * sc);
+  g.fillStyle = '#e3dccf'; g.fillRect(X(wl), Y(10), S.wall * sc, 10 * sc);           /* 걸레받이 */
+  g.fillStyle = '#c9b597'; g.fillRect(0, floorY, W, H - floorY);
+  g.fillStyle = '#b8a283'; g.fillRect(0, floorY, W, 3);
+  const midX = wallW / 2;
+  /* 가구 */
+  const fh = f.h || 0;
+  if (fw) {
+    const x0 = midX - fw / 2;
+    g.fillStyle = '#7d8aa3';
+    if (/sofa/.test(S.furn)) {
+      roundRect(g, X(x0), Y(fh), fw * sc, (fh - 40) * sc, 10 * sc); g.fill();                 /* 등받이 */
+      g.fillStyle = '#8f9bb3'; roundRect(g, X(x0 - 4), Y(f.seat + 18), (fw + 8) * sc, (f.seat + 6) * sc, 6 * sc); g.fill();  /* 좌석 */
+      g.fillStyle = '#6f7c95'; roundRect(g, X(x0 - 6), Y(62), 18 * sc, 52 * sc, 7 * sc); g.fill(); roundRect(g, X(x0 + fw - 12), Y(62), 18 * sc, 52 * sc, 7 * sc); g.fill();
+      g.fillStyle = '#4b5263'; g.fillRect(X(x0 + 6), Y(10), 5 * sc, 10 * sc); g.fillRect(X(x0 + fw - 11), Y(10), 5 * sc, 10 * sc);
+    } else if (/bed/.test(S.furn)) {
+      g.fillStyle = '#9b8366'; roundRect(g, X(x0), Y(fh), fw * sc, fh * sc, 6 * sc); g.fill();
+      g.fillStyle = '#e9eef6'; g.fillRect(X(x0 - 2), Y(52), (fw + 4) * sc, 30 * sc);
+      g.fillStyle = '#ffffff'; roundRect(g, X(x0 + 8), Y(66), (fw / 2 - 14) * sc, 16 * sc, 6 * sc); g.fill(); roundRect(g, X(midX + 6), Y(66), (fw / 2 - 14) * sc, 16 * sc, 6 * sc); g.fill();
+    } else if (S.furn === 'table') {
+      g.fillStyle = '#a07f58'; g.fillRect(X(x0), Y(fh), fw * sc, 5 * sc); g.fillRect(X(x0 + 6), Y(fh - 5), 5 * sc, (fh - 5) * sc); g.fillRect(X(x0 + fw - 11), Y(fh - 5), 5 * sc, (fh - 5) * sc);
+    } else {
+      g.fillStyle = '#a07f58'; g.fillRect(X(x0), Y(fh), fw * sc, (fh - 12) * sc);
+      g.fillStyle = '#8c6c48'; g.fillRect(X(x0 + fw / 2 - .5), Y(fh - 6), 1.2 * sc, (fh - 22) * sc);
+      g.fillRect(X(x0 + 8), Y(12), 4 * sc, 12 * sc); g.fillRect(X(x0 + fw - 12), Y(12), 4 * sc, 12 * sc);
+    }
+  }
+  /* 그림 높이 — 가운데 150cm, 가구가 높으면 가구 위 22cm 띄움, 천장에서 15cm 아래까지 */
+  const gapMin = 22;
+  let center = 150;
+  if (fw && fh) center = Math.max(center, fh + gapMin + b.h / 2);
+  else if (fh) center = Math.max(center, fh + gapMin + b.h / 2);
+  let tight = false;
+  if (center + b.h / 2 > S.ceil - 15) { center = S.ceil - 15 - b.h / 2; tight = true; }
+  if (center - b.h / 2 < 20) center = 20 + b.h / 2;
+  const left = midX - b.w / 2;
+  for (let i = 0; i < b.n; i++) {
+    const x0 = left + i * (b.pw + GAP), y0 = center + b.ph / 2;
+    g.fillStyle = 'rgba(60,45,30,.22)'; g.fillRect(X(x0) + 3, Y(y0) + 4, b.pw * sc, b.ph * sc);
+    g.fillStyle = '#c9a777'; g.fillRect(X(x0), Y(y0), b.pw * sc, b.ph * sc);
+    const ins = Math.max(1.2, 1.6 * sc);
+    const art = g.createLinearGradient(X(x0), Y(y0), X(x0 + b.pw), Y(y0 - b.ph));
+    art.addColorStop(0, ['#6d8fc7', '#d98e73', '#79a98a'][i % 3]); art.addColorStop(1, ['#f2d7a6', '#f6e3c6', '#e8f0d0'][i % 3]);
+    g.fillStyle = art; g.fillRect(X(x0) + ins, Y(y0) + ins, b.pw * sc - ins * 2, b.ph * sc - ins * 2);
+  }
+  /* 사람 — 가구 왼쪽 바깥(공간이 모자라면 벽 왼쪽 끝) */
+  const px = Math.max(30, Math.min(midX - Math.max(fw, b.w) / 2 - 40, wallW - 30));
+  drawPerson(g, X(px), floorY, 170 * sc, '#a3acbe');
+  /* 치수 표시 */
+  g.font = '800 ' + Math.round(clamp(W / 36, 14, 44)) + 'px "Malgun Gothic",sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillStyle = INK.acc; g.strokeStyle = INK.acc; g.lineWidth = 1.5;
+  const topY = Y(center + b.h / 2) - 10;
+  dimLine(g, X(left), X(left + b.w), topY);
+  g.fillText('그림 ' + Math.round(b.w) + 'cm', X(midX), topY - 5);
+  if (fw) {
+    g.fillStyle = '#4b5263'; g.strokeStyle = '#4b5263';
+    const fy = floorY + Math.round(H * .045);
+    dimLine(g, X(midX - fw / 2), X(midX + fw / 2), fy - 8);
+    g.textBaseline = 'top'; g.fillText(f.name + ' ' + fw + 'cm', X(midX), fy - 4);
+  }
+  /* 가운데 높이 */
+  g.strokeStyle = 'rgba(13,148,136,.8)'; g.setLineDash([5, 4]); g.lineWidth = 1.2;
+  const rx = X(left + b.w) + 14;
+  g.beginPath(); g.moveTo(rx, floorY); g.lineTo(rx, Y(center)); g.stroke(); g.setLineDash([]);
+  g.fillStyle = INK.acc2; g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillText('↑ ' + Math.round(center) + 'cm', rx + 6, Y(center / 2));
+  g.textAlign = 'left'; g.textBaseline = 'top'; g.fillStyle = INK.mut; g.font = '700 ' + Math.round(clamp(W / 48, 12, 34)) + 'px "Malgun Gothic",sans-serif';
+  g.fillText('벽 ' + S.wall + 'cm · 천장 ' + S.ceil + 'cm · 사람 키 170cm · 같은 축척', 12, 10);
+  const gapAbove = fh ? center - b.h / 2 - fh : 0;
+  return { center, gapAbove, tight };
+}
+function dimLine(g, x1, x2, y) {
+  g.beginPath(); g.moveTo(x1, y); g.lineTo(x2, y); g.moveTo(x1, y - 5); g.lineTo(x1, y + 5); g.moveTo(x2, y - 5); g.lineTo(x2, y + 5); g.stroke();
+}
+function initWall() {
+  $('wFurn').innerHTML = Object.entries(FURN).map(([k, v]) => '<option value="' + k + '">' + v.name + (v.w ? ' (폭 약 ' + v.w + 'cm)' : '') + '</option>').join('');
+  $('wFurn').addEventListener('change', e => { S.furn = e.target.value; if (FURN[S.furn].w) S.fw = FURN[S.furn].w; S.wKey = ''; renderWall(); });
+  const numIn = (id, key, lo, hi) => $(id).addEventListener('change', e => {
+    const v = Math.round(parseFloat(e.target.value));
+    if (!(v >= lo && v <= hi)) { toast(lo + '~' + hi + 'cm 사이로 넣어 주세요.'); renderWall(); return; }
+    S[key] = v; S.wKey = ''; renderWall();
+  });
+  numIn('wFw', 'fw', 30, 600); numIn('wWall', 'wall', 60, 1200); numIn('wCeil', 'ceil', 180, 600);
+  $('wPick').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) { S.wKey = b.dataset.k; renderWall(); } });
+  $('wModeRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.wMode = b.dataset.m; S.wKey = ''; renderWall(); });
+  $('wDetail').addEventListener('click', () => openDetail(S.wKey, true));
+  $('wSave').addEventListener('click', saveWall);
+}
+
+/* ══════════ 저장 ══════════ */
+async function saveCanvas(cv, name, what) {
+  try {
+    const blob = await canvasBlob(cv, 'image/png');
+    download(blob, name);
+    DONE.show(what + ' 그림을 저장했어요 (' + name + ').', [
+      IA.on ? '앱 안에서는 저장이 안 될 수 있어요. 안 되면 위쪽 단추로 다른 브라우저에서 열어 주세요.' : '휴대폰은 <b>다운로드</b> 폴더나 <b>파일</b> 앱에서 찾을 수 있어요.',
+      '화방에 갈 때 보여 주거나, 가족과 걸 자리를 의논할 때 쓰세요.',
+      '치수는 표준 규격 참고값이라 실제 제품과 몇 mm 다를 수 있어요.'
+    ]);
+  } catch (e) { toast('그림을 만들지 못했어요. 다시 눌러 주세요.'); }
+}
+function saveWall() {
+  const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 1024;
+  drawWall(cv, BY_KEY[S.wKey], true);
+  saveCanvas(cv, 'canvas_wall_' + S.wKey.toLowerCase() + '.png', '벽에 건 ' + cName(BY_KEY[S.wKey]));
+}
+function savePhoto() {
+  if (!S.img) return;
+  const c = curPhotoCanvas(); const cv = document.createElement('canvas');
+  drawPhoto(cv, 0, 0, c, true);
+  saveCanvas(cv, 'canvas_grid_' + c.key.toLowerCase() + '.png', cName(c) + ' 비율 격자 사진');
+}
+/* 호수표 그림 — 지금 고른 형·단위로. 주소 글자는 넣지 않는다 */
+function saveTable() {
+  const all = S.t === 'all';
+  const rows = all ? NUMS.map(n => [n + '호'].concat(TYPE_ORDER.map(t => { const c = BY_KEY[t + n]; return num(c.L) + ' × ' + num(c.S); })))
+    : typeList(S.t).map(c => [(c.n === 'SM' ? 'SM' : c.n + '호'), num(c.L) + ' × ' + num(c.S), (c.L * c.S / 100 >= 10000 ? (c.L * c.S / 1e6).toFixed(2) + '㎡' : Math.round(c.L * c.S / 100).toLocaleString() + 'cm²')]);
+  const head = all ? ['호수', 'F 인물', 'P 풍경', 'M 해경', 'S 정사각'] : ['호수', '긴 변 × 짧은 변', '넓이'];
+  const colW = all ? [130, 230, 230, 230, 230] : [190, 480, 330];
+  const W = 1080, rowH = 46, top = 170;
+  const H = top + rowH * (rows.length + 1) + 90;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+  const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#4f46e5'); gr.addColorStop(1, '#0d9488');
+  g.fillStyle = gr; g.fillRect(0, 0, W, 12);
+  g.fillStyle = '#1d2130'; g.font = '900 46px "Malgun Gothic",sans-serif'; g.textBaseline = 'top'; g.textAlign = 'left';
+  g.fillText('캔버스 호수별 사이즈표', 50, 46);
+  g.fillStyle = '#5b6275'; g.font = '700 24px "Malgun Gothic",sans-serif';
+  g.fillText((all ? 'F·P·M·S 한눈에' : S.t + ' · ' + TYPES[S.t].name) + ' · 단위 ' + unitName() + ' · 긴 변 × 짧은 변', 52, 108);
+  const x0 = (W - colW.reduce((a, b) => a + b, 0)) / 2;
+  const drawRow = (cells, y, isHead, pop) => {
+    if (isHead) { g.fillStyle = '#eef0f7'; g.fillRect(x0, y, W - x0 * 2, rowH); }
+    else if (pop) { g.fillStyle = '#e9f6f4'; g.fillRect(x0, y, W - x0 * 2, rowH); }
+    let x = x0;
+    cells.forEach((t, i) => {
+      g.fillStyle = isHead ? '#5b6275' : i === 0 ? '#4f46e5' : '#1d2130';
+      g.font = (isHead ? '800 22px' : i === 0 ? '900 24px' : '700 24px') + ' "Malgun Gothic",sans-serif';
+      g.textAlign = i === 0 ? 'left' : 'left'; g.textBaseline = 'middle';
+      g.fillText(t, x + 16, y + rowH / 2, colW[i] - 20);
+      x += colW[i];
+    });
+    g.fillStyle = '#e3e6ef'; g.fillRect(x0, y + rowH - 1, W - x0 * 2, 1);
+  };
+  drawRow(head, top, true);
+  rows.forEach((r, i) => drawRow(r, top + rowH * (i + 1), false, all ? POP.has('F' + NUMS[i]) : POP.has(S.t + (r[0] === 'SM' ? 'SM' : parseInt(r[0], 10)))));
+  g.fillStyle = '#5b6275'; g.font = '600 20px "Malgun Gothic",sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top';
+  g.fillText('일본 표준 캔버스 규격 기준 · 제조사마다 몇 mm 차이가 날 수 있어요 · 초록 줄은 자주 쓰는 크기', 50, H - 62);
+  saveCanvas(cv, 'canvas_size_' + (all ? 'all' : S.t.toLowerCase()) + '_' + S.u + '.png', '호수표');
+}
+
+/* ══════════ 옆 칸 · 설정 ══════════ */
+function initQuick() {
+  $('quick').innerHTML = QUICK.map(k => { const c = BY_KEY[k]; return '<button type="button" data-k="' + k + '">' + esc(cName(c)) + '<small>' + esc(dimCm(c)) + '</small></button>'; }).join('');
+  $('quick').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) openDetail(b.dataset.k, true); });
+}
+function save() { store('set', { u: S.u, t: S.t, furn: S.furn, fw: S.fw, wall: S.wall, ceil: S.ceil }); }
+function loadSet() {
+  const s = store('set'); if (!s) return;
+  if (/^(cm|mm|in)$/.test(s.u)) S.u = s.u;
+  if (/^(all|F|P|M|S)$/.test(s.t)) S.t = s.t;
+  if (FURN[s.furn]) S.furn = s.furn;
+  if (s.fw >= 30 && s.fw <= 600) S.fw = s.fw;
+  if (s.wall >= 60 && s.wall <= 1200) S.wall = s.wall;
+  if (s.ceil >= 180 && s.ceil <= 600) S.ceil = s.ceil;
+}
+
+/* ════════════════════════════════════════════════════════════
+   인앱 브라우저 (네이버·카카오톡 앱 안에서 열었을 때)
+
+   앱 안 화면은 OS 가 주는 WebView 인데 내려받기 기능이 없다. blob: 주소를 넘기면
+   아무 일도 일어나지 않고 끝난다(카카오 공식 안내: a[download] 는 안드로이드만,
+   iOS 는 data: 주소 방식). 서버가 없는 도구라 응답 헤더로 내려줄 수도 없다.
+     ① 저장은 blob: 대신 data: 주소로 시도한다
+     ② 시작하기 전에 창을 띄워 브라우저를 옮기게 한다 — 다 쓰고 나서 옮기면
+        내용을 다시 써야 한다(내용은 그 탭에만 보관)
+     ③ 아이폰은 사파리를 강제로 열 수 없어 주소 복사 + 메뉴 안내로 간다
+   ════════════════════════════════════════════════════════════ */
+const UA = navigator.userAgent || '';
+const IA = {
+  naver: /NAVER\(inapp/i.test(UA),
+  kakao: /KAKAOTALK/i.test(UA),
+  line: /\bLine\//i.test(UA),
+  ios: /iPhone|iPad|iPod/i.test(UA),
+  android: /Android/i.test(UA)
+};
+IA.on = IA.naver || IA.kakao || IA.line ||
+  /Instagram|FBAN|FBAV|FB_IAB|DaumApps|everytimeApp|band\/|KAKAOSTORY/i.test(UA) ||
+  (IA.android && /;\s*wv\)/i.test(UA));   /* 안드로이드 WebView 표시 */
+
+/* 다른 브라우저로 넘기기. 앱마다 길이 달라 순서대로 고른다 */
+function externalUrl() {
+  const url = location.href;
+  if (IA.kakao) return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+  if (IA.line) return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'openExternalBrowser=1';
+  /* 안드로이드는 크롬을 직접 연다. 크롬이 없으면 fallback 주소로 되돌아온다 */
+  if (IA.android) return 'intent://' + url.replace(/^https?:\/\//i, '') +
+    '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+  return '';          /* 아이폰은 사파리를 강제로 열 수 없다 */
+}
+function copyAddr(guide) {
+  const url = location.href;
+  const done = () => toast(guide ? '주소를 복사했습니다. 사파리를 열고 붙여 넣거나, 오른쪽 아래 메뉴에서 「다른 브라우저로 열기」를 누르세요.' : '주소를 복사했습니다.', 5200);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, () => fallbackCopy(url, done)); return; }
+  } catch (e) { /* 아래로 */ }
+  fallbackCopy(url, done);
+}
+function fallbackCopy(text, done) {
+  const t = document.createElement('textarea');
+  t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+  try { document.execCommand('copy'); done(); } catch (e) { toast('주소를 길게 눌러 복사해 주세요.', 4200); }
+  t.remove();
+}
+/* 앱 안에서는 blob: 이 통하지 않아 data: 주소로 바꿔 넘긴다.
+   data: 는 문자열이라 너무 크면 앱이 통째로 거부한다 — 상한을 둔다 */
+function downloadInApp(blob, name) {
+  const how = () => '위쪽 「' + $('iaGo').textContent + '」를 눌러 주세요.';
+  if (blob.size > 10 * 1024 * 1024) { toast('앱 안에서는 10MB가 넘는 파일을 저장할 수 없습니다. ' + how(), 5600); return; }
+  const go = href => {
+    const a = document.createElement('a');
+    a.href = href; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  const fr = new FileReader();
+  fr.onload = () => { try { go(fr.result); } catch (e) { /* 안내로 넘어간다 */ } };
+  fr.onerror = () => toast('앱 안에서는 저장이 막혀 있습니다. ' + how(), 5200);
+  fr.readAsDataURL(blob);
+}
+/* 앱 안에서 열렸으면 작성을 막고 창을 띄운다.
+   띠만 띄워 두면 다 채운 뒤에야 저장이 안 되는 걸 알게 되는데,
+   입력은 그 탭에만 있어서 브라우저를 옮기는 순간 처음부터 다시 써야 한다 */
+function initInApp() {
+  if (!IA.on) return;
+  const app = IA.naver ? '네이버 앱' : IA.kakao ? '카카오톡' : IA.line ? '라인' : '앱';
+  const copyOnly = IA.ios && !IA.kakao && !IA.line;   /* 아이폰은 사파리를 강제로 열 수 없다 */
+  /* 카카오·라인은 앱의 자체 통로(kakaotalk:// · openExternalBrowser)로 기본 브라우저가 열린다.
+     크롬을 콕 집어 여는 것은 안드로이드 intent:// 뿐이라 단추 문구와 순서를 나눈다 */
+  const chromeIntent = IA.android && !IA.kakao && !IA.line;
+
+  document.body.classList.add('inapp');
+  $('iaMsg').textContent = app + ' 안에서는 그림 저장이 안 될 수 있어요.';
+  $('doneInapp').classList.remove('hide');
+
+  $('iaDesc').innerHTML = '<b>' + app + '</b> 안에서 열렸습니다. 호수표 보기와 크기 찾기는 그대로 되지만, ' +
+    '<b>표·벽·격자 사진 그림 저장이 되지 않을 수 있습니다.</b>';
+  const steps = copyOnly
+    ? ['아래 <b>주소 복사</b>를 누르세요.',
+       '오른쪽 아래 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르거나, <b>사파리</b> 주소창에 붙여 넣으세요.']
+    : chromeIntent
+      ? ['아래 <b>크롬에서 열기</b>를 누르세요.',
+         '크롬이 없으면 오른쪽 위 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.']
+      : ['아래 <b>다른 브라우저로 열기</b>를 누르세요.',
+         '열리지 않으면 ' + (IA.ios ? '화면의' : '오른쪽 위') + ' <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.'];
+  $('iaSteps').innerHTML = steps.map(s => '<li>' + s + '</li>').join('');
+  const label = copyOnly ? '주소 복사' : chromeIntent ? '크롬에서 열기' : '다른 브라우저로 열기';
+  $('iaGo').textContent = label;
+  $('iaGo2').textContent = label;
+  $('doneGo').textContent = label;
+  $('iaSub').textContent = copyOnly
+    ? '사파리에 붙여 넣거나, 오른쪽 아래 메뉴에서 「다른 브라우저로 열기」를 누르세요.'
+    : '표 보기와 호수 찾기는 그대로 돼요. 그림을 저장하려면 브라우저를 옮겨 주세요.';
+
+  /* 윗머리 띠를 ✕ 로 닫았으면 새로 고쳐도 띠는 다시 띄우지 않는다 */
+  let hidden = false;
+  try { hidden = sessionStorage.getItem('canvas_size.iahide') === '1'; } catch (e) { /* 무시 */ }
+  if (hidden) document.body.classList.remove('inapp');
+  /* 표 보기는 앱 안에서도 된다 — 막는 창은 띄우지 않고, 그림 저장은 data: 주소로 돌려 받는다(downloadInApp) */
+}
+/* 창이 떠 있는 동안에는 뒤쪽 입력칸을 아예 만지지 못하게 한다 */
+function lockInApp(on) {
+  document.body.classList.toggle('ia-lock', on);
+  const w = document.querySelector('.wrap');
+  if (on) w.setAttribute('inert', ''); else w.removeAttribute('inert');
+  if (!on) $('iaModal').blur();
+}
+/* 아이폰에서 주소를 복사했으면 창 안에서 바로 알려 준다 — 토스트는 창 위에 잠깐 떴다 사라진다 */
+function iaCopied() {
+  $('iaDesc').innerHTML = '주소를 <b>복사했습니다.</b> 이제 <b>사파리</b>를 열고 주소창에 붙여 넣으세요.';
+  $('iaSteps').innerHTML = '<li>홈 화면에서 <b>사파리</b>를 엽니다.</li>' +
+    '<li>주소창을 길게 눌러 <b>붙여넣기</b> 하세요.</li>' +
+    '<li>또는 이 화면 오른쪽 아래 <b>메뉴</b> → 「다른 브라우저로 열기」.</li>';
+}
+
+/* ════════════════════════════════════════════════════════════
+   광고 (카카오 애드핏) — 자리는 여기 한 곳에서만 만든다
+   · 한 화면 3곳 (애드핏 운영정책: 한 페이지 4개 초과 게재 금지 · 본문 320×100 은 두지 않는다)
+     모바일 ① 맨 위 320×50 ② 저장 완료 카드 300×250 ③ 하단 오버형 320×50
+     PC     ① 맨 위 320×50 ② 옆 칸 맨 위(자주 찾는 크기 위) 320×50 ③ 저장 완료 카드 300×250
+   · ins 는 자리마다 미리 만들어 두고 ba.min.js 는 맨 끝에 한 번만 부른다 —
+     애드핏 로더는 자기가 뜰 때 있는 ins 만 읽어서, 뒤늦게 넣은 ins 는 빈 채로 남는다
+   · 호수표·자세히·찾기·사진·벽 카드가 화면에 있는 동안, 앱 안 안내 창을 띄운 동안에는 오버형을 내려 둔다
+     (핵심 행동 중 광고 노출 금지 · 단추 옆 오클릭 방지)
+   · 저장 완료 광고는 창으로 덮지 않고 본문에 카드로 펼친다(「콘텐츠를 덮거나 가리는 영역에 광고 배치 금지」)
+   · 앱 안에서 막는 창이 떠 있으면 오버형을 올리지 않는다
+   ※ 단위 ID 는 애드핏에서 크기별로 따로 발급받아 아래 units 에만 적으면 된다.
+     DAN-XXXX… 로 남아 있는 자리는 점선 자리표시자만 그리고 요청은 보내지 않는다.
+     같은 ID 를 한 화면에 함께 뜨는 두 자리에 쓰면 두 번 노출되어 정책 위반이다. */
+const AD = {
+  /* 애드핏 배너 크기는 160×600 · 250×250 · 300×250 · 320×100 · 320×50 · 728×90 뿐인데,
+     이 도구는 그중 휴대폰에서도 들어가는 320×50 · 300×250 만 쓴다 */
+  units: {
+    /* 애드핏에서 단위를 받으면 여기 네 곳만 바꾼다 — DAN-XXXX… 로 남은 자리는 점선 자리표시자만 그린다 */
+    top:     { id: 'DAN-XXXXtop0000000', w: 320, h: 50 },   /* 맨 위 · 모바일과 PC 크기가 같아 하나로 겸한다 */
+    side_pc: { id: 'DAN-XXXXside000000', w: 320, h: 50 },   /* PC 옆 칸 맨 위(자주 찾는 크기 위) */
+    done:    { id: 'DAN-XXXXdone000000', w: 300, h: 250 },  /* 저장 완료 카드 */
+    anchor:  { id: 'DAN-XXXXanchor0000', w: 320, h: 50 }    /* 모바일 하단 오버형 */
+  },
+
+  iframeOk: true,   /* iframe 안에서도 띄운다(다른 도구들과 같게). 끄려면 false */
+  popup: true,      /* 저장 완료 카드 */
+  overlay: true,    /* 하단 오버형 */
+  init() {
+    if (this.started) return;
+    this.started = true;
+    this.off = window.top !== window.self && !this.iframeOk;
+    this.pc = window.matchMedia('(min-width:980px)').matches;
+    if (this.off) { document.body.classList.add('no-ad'); return; }  /* 빈 자리가 남지 않게 접는다 */
+    this.put($('ad-top'), 'top');
+    if (this.pc) this.put($('ad-side'), 'side_pc');
+    /* 숨어 있는 자리(하단 오버형·저장 완료 카드)는 화면에 나온 다음에 부른다 —
+       안 보이는 동안 부르면 보는 사람 없이 노출만 잡히고, 애드핏도 「노출수를 인위적으로 늘리는 수단」을 금지한다 */
+    this.load();
+  },
+  /* 자리에 ins 를 만들어 둔다. 단위 ID 를 아직 안 넣었으면 점선 자리만 그리고 요청은 보내지 않는다.
+     높이는 min-height 로 — 내려온 광고가 적어 놓은 높이보다 길어도 잘리지 않게 */
+  put(box, key, preload) {
+    const u = this.units[key];
+    if (!box || !u || box.dataset.ad) return;
+    if (document.querySelectorAll('ins.kakao_ad_area').length >= 4) return;
+    box.dataset.ad = key;
+    box.style.width = u.w + 'px';
+    if (/XXXX/.test(u.id)) { box.style.height = u.h + 'px'; box.innerHTML = '<div class="ad-ph">광고 ' + u.w + ' × ' + u.h + '</div>'; return; }
+    box.style.minHeight = u.h + 'px';
+    /* 광고가 안 내려오면 빈 칸이 남는다 — 공식 콜백으로 접는다. 단위가 여럿이면 이름이 서로 달라야 한다 */
+    const fail = 'adNone_' + key;
+    window[fail] = () => {
+      box.classList.add('ad-none');
+      if (key === 'anchor') { this.closed = true; this.sync(); }
+      if (key === 'done') { const w = $('doneAd'); if (w) w.classList.add('ad-none'); }
+    };
+    const ins = document.createElement('ins');
+    ins.className = 'kakao_ad_area'; ins.style.display = 'none';
+    ins.setAttribute('data-ad-unit', u.id);
+    ins.setAttribute('data-ad-width', String(u.w));
+    ins.setAttribute('data-ad-height', String(u.h));
+    ins.setAttribute('data-ad-onfail', fail);
+    /* preload 를 켜면 애드핏이 「보이는 자리인가」 검사를 건너뛰고 0.7초마다 도는
+       preload 차례에 그려 넣는다 — 방금 펼친 자리를 바로 채우려고 쓴다 */
+    if (preload) ins.setAttribute('data-ad-preload', 'Y');
+    box.appendChild(ins);
+    this.need = true;
+  },
+  /* 숨어 있던 자리를 화면에 내놓은 뒤에 부른다. 기다리지 않게 render 도 한 번 찔러 준다 */
+  show(box, key) {
+    if (this.off || !this.started || !box || box.dataset.ad) return;
+    this.put(box, key, true);
+    this.load();
+    try {
+      const ins = box.querySelector('ins');
+      if (ins && window.adfit && typeof window.adfit.render === 'function') window.adfit.render(ins);
+    } catch (e) { /* 안 되면 0.7초 뒤 preload 차례가 채운다 */ }
+  },
+  load() {
+    if (!this.need || this.loaded) return;
+    this.loaded = true;
+    const s = document.createElement('script');
+    s.type = 'text/javascript'; s.async = true;
+    s.src = 'https://t1.kakaocdn.net/kas/static/ba.min.js';
+    document.body.appendChild(s);
+  },
+  onScreen(el) {
+    if (!el || el.classList.contains('hide')) return false;
+    const r = el.getBoundingClientRect();
+    return r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
+  },
+  /* 하단 오버형 — 아래쪽 안내 글(호수 읽는 법·쓰임별 크기·자주 묻는 질문)을 읽는 구간에서만 올라온다.
+     호수표·자세히·찾기·사진·벽·완료 카드 가운데 하나라도 화면에 보이면 내린다. 앱 안 안내 창이 떠 있어도 내린다 */
+  sync() {
+    if (this.off || this.pc || !this.overlay || !this.started) return;
+    const modal = document.body.classList.contains('ia-lock');
+    const ae = document.activeElement;
+    const typing = !!(ae && ae.closest && ae.closest('#main') &&
+      (/^(SELECT|TEXTAREA)$/.test(ae.tagName) || (ae.tagName === 'INPUT' && !/^(checkbox|radio|button|file|range|color)$/.test(ae.type))));
+    const working = WORK_CARDS.some(id => this.onScreen($(id)));
+    const show = !this.closed && !modal && !typing && !working && window.scrollY > 320;
+    const was = document.body.classList.contains('anch');
+    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    $('anchor').classList.toggle('on', show);
+    document.body.classList.toggle('anch', show);
+    /* 이미 맨 아래였으면 늘어난 여백만큼 다시 내려 마지막 줄이 바에 가리지 않게 */
+    if (show && !was && atBottom) window.scrollTo(0, document.documentElement.scrollHeight);
+    if (show) this.show($('ad-anchor'), 'anchor');
+  },
+  /* 그림을 저장하면 완료 카드를 펼치고 그쪽을 보여 준다 — 창으로 덮지 않는다 */
+  done(msg, steps) {
+    $('doneMsg').textContent = msg;
+    $('doneSteps').innerHTML = (steps || []).map(x => '<li>' + x + '</li>').join('');
+    $('doneCard').classList.remove('hide');
+    if (this.popup && !this.off) this.show($('ad-done'), 'done');
+    clearTimeout(this.goT);
+    this.goT = setTimeout(() => { $('doneCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); this.sync(); }, 250);
+  },
+  hideDone() { $('doneCard').classList.add('hide'); this.sync(); }
+};
+/* 오버형을 내려 두는 카드 — 도구를 쓰는 동안에는 광고를 올리지 않는다 */
+const WORK_CARDS = ['tableCard', 'detailCard', 'findCard', 'photoCard', 'wallCard', 'doneCard'];
+/* 저장 완료 카드 — 화면 코드(j03)는 DONE 으로 부른다 */
+const DONE = { show: (msg, steps) => AD.done(msg, steps), hide: () => AD.hideDone() };
+
+/* ════════════════════════════════════════════════════════════
+   시작 — 주소의 # 뒤를 보고 화면을 고른다
+     #c=F10  이 캔버스 자세히 보기(링크 복사로 받은 주소)
+   ════════════════════════════════════════════════════════════ */
+function goExternal() {
+  const u = externalUrl();
+  if (u) location.href = u; else { copyAddr(true); iaCopied(); }
+}
+function route() {
+  const m = /^#c=([FPMS](?:\d{1,3}|SM))/i.exec(location.hash || '');
+  if (m) {
+    const k = m[1].toUpperCase();
+    if (BY_KEY[k]) { openDetail(k); setTimeout(() => $('detailCard').scrollIntoView({ block: 'start' }), 60); return 'detail'; }
+    toast('링크의 캔버스 크기를 찾지 못했어요.', 4200);
+  }
+  return 'start';
+}
+function init() {
+  loadSet();
+  initInApp();
+  initTable(); renderTable();
+  initDetail(); initFind(); initPhoto(); initWall(); renderWall(); initQuick();
+  route();
+  window.addEventListener('hashchange', route);
+
+  $('iaGo').addEventListener('click', goExternal);
+  $('iaGo2').addEventListener('click', goExternal);
+  $('doneGo').addEventListener('click', goExternal);
+  $('doneX').addEventListener('click', () => DONE.hide());
+  $('iaStay').addEventListener('click', () => lockInApp(false));
+  $('iaX').addEventListener('click', () => { document.body.classList.remove('inapp'); try { sessionStorage.setItem('canvas_size.iahide', '1'); } catch (e) { /* 무시 */ } });
+
+  const adSync = () => AD.sync();
+  window.addEventListener('scroll', adSync, { passive: true });
+  window.addEventListener('resize', adSync);
+  document.addEventListener('focusin', adSync);
+  document.addEventListener('focusout', () => setTimeout(adSync, 60));
+  $('anchorX').addEventListener('click', () => { AD.closed = true; AD.sync(); });
+  if (IA.on) $('doneInapp').classList.remove('hide');
+  AD.init();
+}
+window.addEventListener('error', e => { (window.__errs = window.__errs || []).push(String(e.message)); });
+init();
+</script>
+</body>
+</html>
